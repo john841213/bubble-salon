@@ -63,6 +63,7 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 #tools button{border:3px solid var(--line);border-radius:16px;background:#fff;padding:3px 2px 5px;line-height:1.15;font-size:14.5px;display:grid;justify-items:center;align-content:center}
 #tools button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
 #tools canvas{width:54px;height:54px;display:block}
+#tools small{font-size:13px;line-height:1.2;color:#6d4f5c;white-space:nowrap}#tools button[aria-pressed=true] small{color:var(--ink)}
 .go{background:var(--red);color:#fff;border-radius:16px;min-height:50px;padding:6px 20px;font-size:19px;border-bottom:5px solid #8f2114}
 .go:active{transform:translateY(2px);border-bottom-width:3px}
 .go.ready{background:var(--deep);border-color:#052f35}
@@ -98,7 +99,7 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
  #dyes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}#dyes i{max-width:none;height:38px}#dyes button{font-size:15px}
  #tools{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
  #tools canvas{width:84px;height:84px}
- #tools button{font-size:16px;padding:8px 4px 10px}
+ #tools button{font-size:16px;padding:8px 4px 10px}#tools small{font-size:15px}
  #panel h2{font-size:26px}
  .sub{font-size:16px}
 }
@@ -532,7 +533,7 @@ function panel(){
   $('start').onclick=()=>{au();beep(700,.1,'triangle');swap(()=>startStep(0))}}
  else if(mode==='work'){const s={...STEPS[step]};if(s.id==='shave'){if(!G1.body.length){s.tools=['foam','razor'];s.hint='先噴泡泡再刮，才不會刮傷。'}else if(G1.beard.length)s.hint='先噴泡泡再刮。臉和手腳用畫面右下角切換，蜜蠟只能用在手腳。'}
   if(S.lv>1&&s.id==='perm')s.tools=s.tools.filter(t=>t!=='oil');if(HINT[s.id]?.[S.lv]&&!(s.id==='shave'&&!G1.body.length&&S.lv<2))s.hint=HINT[s.id][S.lv]+(s.id==='shave'&&G1.beard.length&&G1.body.length?'臉和手腳用畫面右下角切換。':'');
-  p.innerHTML=`<div class="top"><h2 id="goal"></h2>${secret()?'<button id="ask">再問一次<small>心情會變差</small></button>':''}</div><p class="sub">${s.hint}</p><div class="${S.lv?'bars':''}">${S.lv>1?'':`<div>${S.lv?'<span>進度</span>':''}<div class="bar" id="bar" role="progressbar" aria-label="這一步的進度"><i></i></div></div>`}${S.lv?'<div><span>耐心</span><div class="bar" id="pat" role="progressbar" aria-label="客人的耐心"><i></i></div></div>':''}</div>${s.id==='dye'?'<div id="dyes" role="group" aria-label="染髮顏色"></div>':''}<div class="act${s.tools.length>3?' four':''}"><div id="tools">${s.tools.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}"><canvas width="168" height="168"></canvas>${TOOL[t]}</button>`).join('')}</div><button class="go" id="done">完成</button></div>`;
+  p.innerHTML=`<div class="top"><h2 id="goal"></h2>${secret()?'<button id="ask">再問一次<small>心情會變差</small></button>':''}</div><p class="sub">${s.hint}</p><div class="${S.lv?'bars':''}">${S.lv>1?'':`<div>${S.lv?'<span>進度</span>':''}<div class="bar" id="bar" role="progressbar" aria-label="這一步的進度"><i></i></div></div>`}${S.lv?'<div><span>耐心</span><div class="bar" id="pat" role="progressbar" aria-label="客人的耐心"><i></i></div></div>':''}</div>${s.id==='dye'?'<div id="dyes" role="group" aria-label="染髮顏色"></div>':''}<div class="act${s.tools.length>3?' four':''}"><div id="tools">${s.tools.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}"><canvas width="168" height="168"></canvas>${TOOL[t]}${s.id==='perm'?` <small>${PTYPE[t]?PERM[PTYPE[t][0]]:'救燒焦'}</small>`:''}</button>`).join('')}</div><button class="go" id="done">完成</button></div>`;
   $('done').onclick=()=>{au();finish()};for(const b of $('tools').children)b.onclick=()=>{au();choose(b.dataset.t)};icons();swatches();headline();pt=-1;if(grown>=9)noGrow();if(secret())$('ask').onclick=()=>{au();mood=cl(mood-8,0,100);hud();peek=4;headline();say('唉唷，我剛剛不是說過了嗎？',2.5);beep(520,.2,'square',.1,380)}}
  else{const lo=scores.indexOf(Math.min(...scores)),c=(S.lv?`${LV().n}，小費 ${LV().x} 倍。`:'')+(scores[lo]>=90?'每一步都做得很好。':`${STEPS[lo].n}可以再仔細一點${S.lv>1?`，客人要的是：${order(cust)[lo]}`:''}。`);
   p.innerHTML=`<h2>${cust.n}給你 ${tipN} 元小費</h2><div class="stars" role="img" aria-label="${stars} 顆星">${[1,2,3,4,5].map(i=>STAR(i<=stars)).join('')}</div><p class="sub">${c}</p><div class="shots"><figure id="f1"></figure><figure id="f2"></figure></div>${STEPS.map((s,i)=>`<div class="sc"><span>${s.n}</span><div class="bar${scores[i]>=90?' full':''}"><i style="width:${scores[i]}%"></i></div><span>${scores[i]}</span></div>`).join('')}<h2 style="margin-top:12px">用小費升級工具</h2><div class="shop">${SHOP.map(([k,n,d,c])=>`<div><span>${n}<br><span class="sub">${d}</span></span><button data-k="${k}" ${has(k)||S.coins<c?'disabled':''}>${has(k)?'已經有了':c+' 元'}</button></div>`).join('')}</div><button class="go full" id="next">下一位客人</button>`;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>泡泡理容院</title>
-<meta name="claude:search" content="可愛卡通風的理容院小遊戲。客人上門說出想要的樣子，玩家用滑鼠或手指幫客人洗澡、除毛、剪頭髮、吹頭髮、燙頭髮、染頭髮，做完拿星星和小費，再用小費升級工具。A cute cartoon salon and barber makeover game: wash, shave, cut, blow-dry, perm and dye customers for stars and tips.">
+<meta name="claude:search" content="可愛卡通風的理容院小遊戲。客人上門說出想要的樣子，玩家用滑鼠或手指幫客人洗澡、除毛、剪頭髮、吹頭髮、燙頭髮、染頭髮，做完拿星星和小費，再用小費升級工具。有初級、中級、高級三種難度。A cute cartoon salon and barber makeover game: wash, shave, cut, blow-dry, perm and dye customers for stars and tips.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -43,6 +43,21 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 .bar{height:14px;border:2.5px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin:7px 0 9px}
 .bar i{display:block;height:100%;width:0;background:var(--aqua)}
 .bar.full i{background:var(--yel)}
+.bar.low i{background:var(--red)}
+.who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#ask{min-height:44px;padding:2px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:15px;line-height:1.15}
+#ask small{display:block;font-size:12.5px;color:#6d4f5c}#ask:disabled{opacity:.45;cursor:default}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px}
+.bars>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center;font-size:14.5px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:2px 0 0}
+.lv button{min-height:44px;border:3px solid var(--line);border-radius:13px;background:#fff;font-size:17px;line-height:1.1}
+.lv button small{display:block;font-size:12.5px;color:#6d4f5c}
+.lv button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}.lv button[aria-pressed=true] small{color:var(--ink)}
+#panel #lvd{min-height:2.8em;margin:4px 0 8px}
+#tools button.need,#zoom button.need{box-shadow:0 0 0 4px var(--yel);border-color:var(--ink)}
+#tools button:disabled{opacity:.4;cursor:default}
+#say.warn{background:var(--yel)}
 .act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
 #tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;max-width:430px}
 #tools button{border:3px solid var(--line);border-radius:16px;background:#fff;padding:3px 2px 5px;line-height:1.15;font-size:14.5px;display:grid;justify-items:center;align-content:center}
@@ -71,7 +86,7 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 .shop div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;line-height:1.3}
 .shop button{min-height:44px;min-width:84px;border:3px solid var(--ink);border-radius:12px;background:var(--yel);padding:0 10px}
 .shop button:disabled{background:#eee6e1;color:#7b6570;border-color:var(--line);cursor:default}
-.full{width:100%}#next{position:sticky;bottom:0;box-shadow:0 0 0 12px var(--paper)}
+.full{width:100%}#next,#start{position:sticky;bottom:0;box-shadow:0 0 0 12px var(--paper)}#start{box-shadow:0 0 0 6px var(--paper)}
 @media(min-width:900px){
  #app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}
  header{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto auto auto;padding:8px 22px}
@@ -87,6 +102,8 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
  #panel h2{font-size:26px}
  .sub{font-size:16px}
 }
+.order+.lv{margin-top:-2px}
+@media(max-width:899px){.order{gap:3px;margin:6px 0 9px;line-height:1.4}}
 @media(max-width:480px){.act.four{grid-template-columns:minmax(0,1fr)}.act.four .go{min-height:46px}#tools{max-width:none}}
 @media(max-width:430px){header{padding-inline:10px;column-gap:8px}h1{font-size:19px}#hearts{gap:1px}#hearts svg{width:15px;height:15px}#coins{font-size:15px}}
 @media(max-width:355px){h1{font-size:16px}#hearts svg{width:13px;height:13px}#coins{font-size:14px}}
@@ -153,6 +170,14 @@ const STEPS=[
  {id:'perm',n:'燙髮',tools:['flat','wand','roller','oil'],hint:'在頭髮上來回移動，停太久會燙焦。燙焦了用護髮油救回來。'},
  {id:'dye',n:'染髮',tools:['tint','towel'],hint:'先選顏色，再用染髮刷刷滿頭髮。刷錯顏色可以蓋過去，沾到臉用毛巾擦。'}
 ];
+const LEVEL=[
+ {n:'初級',x:1,mood:.12,heat:1,tol:1,th:.85,d:'不限時。漏掉的地方會用黃圈圈出來。'},
+ {n:'中級',x:1.5,mood:.2,heat:1.4,tol:1.15,th:.9,late:1,d:'客人會等得不耐煩，偶爾還會亂動。沒有黃圈，剪髮的虛線只出現幾秒。'},
+ {n:'高級',x:2,mood:.3,heat:1.8,tol:1.4,th:.9,late:1.6,d:'客人的要求只在這裡看一次，之後全靠記的。時間更短，刮毛和剪髮時還會怕癢躲開。'}];
+const LIMIT={wash:55,shave:45,cut:35,blow:45,perm:55,dye:45};
+const HINT={cut:['','虛線只出現幾秒，記住位置再剪。剪太短的話，噴生髮水會長回來。','沒有虛線。客人說好癢的時候先放開，等一下再剪。生髮水只能噴一次。'],shave:['','','先噴泡泡再刮。客人說好癢的時候先放開，等一下再刮。'],
+ blow:['','吹乾之後用梳子梳順。燙得比較快，不要停在同一個地方。','吹乾之後用梳子梳順。很快就會燙，要一直移動。'],perm:['','比較快燙焦，要一直移動。燙焦了用護髮油救回來。','很快就會燙焦，而且救不回來，要一直移動。'],
+ dye:['','先選顏色再刷。顏色不會自己暈開，每個地方都要刷到。','先選顏色再刷，每個地方都要刷到。刷錯顏色要刷很久才蓋得掉。']};
 const TOOL={shampoo:'洗髮精',sponge:'沐浴球',shower:'蓮蓬頭',foam:'刮鬍泡',razor:'除毛刀',wax:'蜜蠟',scissors:'剪刀',grow:'生髮水',dryer:'吹風機',comb:'梳子',flat:'離子夾',wand:'電棒',roller:'髮捲',oil:'護髮油',tint:'染髮刷',towel:'毛巾'};
 const DYE={black:['#33303c','黑'],brown:['#94572f','栗棕'],gold:['#e6ae43','金'],wine:['#a5283f','酒紅'],pink:['#ee6f9b','粉紅'],violet:['#7f54c0','紫'],blue:['#2f74d6','藍'],silver:['#c9ccd2','銀灰']};let dyeC=null;
 const PTYPE={flat:['straight',0,60],wand:['wave',.85,128],roller:['curl',1.5,46]};
@@ -163,6 +188,7 @@ const KEY='bubble-salon-v1';let S={coins:0,n:0,up:[],mute:false};
 const ok=d=>d&&typeof d.coins==='number'&&typeof d.n==='number'&&Array.isArray(d.up);
 try{const d=JSON.parse(localStorage.getItem(KEY));if(ok(d))S={...S,...d}}catch{}
 {const d=self.claude?.hot?.data;if(ok(d))S={...S,...d}}
+if(![0,1,2].includes(S.lv))S.lv=0;const LV=()=>LEVEL[S.lv];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 self.claude?.hot?.snapshot?.(()=>S);
 const has=k=>S.up.includes(k);
@@ -204,13 +230,14 @@ function hairTick(k,dt,t){
  k.v2+=(-34*k.s2-4.2*k.v2+k.f*.9+w)*dt;k.s2=cl(k.s2+k.v2*dt,-1.6,1.6);k.f=0;shape(k)}
 const tip=k=>k.pts.length?k.pts[k.pts.length-1]:[0,0];
 const inFace=(x,y)=>(x/97)**2+((y+6)/106)**2<1;
-const seen=k=>k.grp!=='back'||k.pts.some(p=>!inFace(p[0],p[1]));
+const seen=k=>k.grp!=='back'||k.pts.some(p=>!inFace(p[0]*.9,p[1]*.9)); // 只露出一點點的當作藏在臉後面
+const counts=k=>k.grp!=='back'||(k.vis&&seen(k)),hidCut=k=>k.grp==='back'&&(!seen(k)||inFace(...tip(k)))&&(sideT()<=100||tip(k)[1]>=sideT()); // 看不到的頭髮不算在完成度裡，也不會有圈
 const near=(k,x,y,r)=>{for(const p of k.pts){if(k.grp==='back'&&inFace(p[0],p[1]))continue;if((p[0]-x)**2+(p[1]-y)**2<r*r)return true}return false};
 const CAP=new Path2D('M-107 2C-122 -179 122 -179 107 2L96 -4C92 -50 56 -71 0 -71C-56 -71 -92 -50 -96 -4Z');
 const binCol=b=>b.dye?mc(b.from,DYE[b.dye][0],b.q):b.from,lockCol=(k,c)=>k.hc||(k.bins?binCol(k.bins[2]):c.hair);
 const mixCol=(ls,c)=>{if(!ls.some(k=>k.bins))return c.hair;const v=ls.map(k=>rgb(lockCol(k,c)));return'#'+[0,1,2].map(i=>Math.round(avg(v.map(q=>q[i]))).toString(16).padStart(2,'0')).join('')};
 const settle=k=>{const b=k.bins,d=b[0].dye;k.hc=d&&b.every(q=>q.dye===d&&q.q>=1)?DYE[d][0]:null};
-const tinge=(b,d,a)=>{if(b.dye!==d){b.from=binCol(b);b.dye=d;b.q=0}b.q=Math.min(1,b.q+a)};
+const tinge=(b,d,a)=>{if(b.dye!==d){b.slow=S.lv>1&&b.dye&&b.q>.3?1:0;b.from=binCol(b);b.dye=d;b.q=0}b.q=Math.min(1,b.q+a*(b.slow?.35:1))};
 function paintLocks(c,ls,cap){
  const gh=grime('hair'),H0=mc(mixCol(cap?ls.filter(k=>k.grp==='bang'):[],c),c.dirt,gh*.3);g.lineJoin='round';g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=9;
  if(cap)g.stroke(CAP);for(const k of ls)g.stroke(k.path);
@@ -350,8 +377,10 @@ function bodyDraw(c,ex,look){
 
 /* ───────── 場景 ───────── */
 const VIEW={portrait:[280,296,1.04],bath:[280,236,.9],face:[280,318,1.3],body:[280,142,.5],hair:[280,262,1.04]};
-const at=(v,fn)=>{const[x,y,s]=VIEW[v];g.save();g.translate(x,y);g.scale(s,s);fn();g.restore()};
-const loc=(v,p)=>{const[x,y,s]=VIEW[v];return[(p[0]-x)/s,(p[1]-y)/s]};
+const jig={x:0,y:0,p:'',t:0,d:1,next:6,tick:0,rest:0,hit:0,ax:0,ay:0}; // 客人動來動去的位置
+const sway=v=>mode==='work'&&v===view&&g===G?[jig.x,jig.y]:[0,0];
+const at=(v,fn)=>{const[x,y,s]=VIEW[v],[a,b]=sway(v);g.save();g.translate(x+a,y+b);g.scale(s,s);fn();g.restore()};
+const loc=(v,p)=>{const[x,y,s]=VIEW[v],[a,b]=sway(v);return[(p[0]-x-a)/s,(p[1]-y-b)/s]};
 function bottles(x,y,n,seed){const cs=['#d63a26','#ffc93c','#fffdf8','#0b5963','#ff8f73'];for(let i=0;i<n;i++){const c=cs[(i+seed)%5],h=44+((i*37+seed*13)%26),X=x+i*36;P(rr(X+7,y-h-13,12,16,3),'#fffdf8',4);P(rr(X,y-h,27,h,7),c,4);P(rr(X+5,y-h*.62,17,h*.32,3),mc(c,c==='#fffdf8'?'#56c5c9':'#ffffff',.55),0)}}
 function shelf(x,y,n,s){bottles(x+14,y,n,s);P(rr(x,y,n*36+24,14,6),'#fffdf8',5)}
 function pole(x,y,h){P(rr(x-6,y-20,54,24,10),'#ffc93c',5);g.save();g.beginPath();g.roundRect(x,y,42,h,6);g.fillStyle='#fff';g.fill();g.clip();const o=calm?0:T*22%56;for(let i=-2;i<h/56+2;i++){P(k=>{const Y=y+i*56+o;k.moveTo(x,Y+28);k.lineTo(x+42,Y);k.lineTo(x+42,Y+20);k.lineTo(x,Y+48)},'#d63a26',0);P(k=>{const Y=y+i*56+o;k.moveTo(x,Y+54);k.lineTo(x+42,Y+26);k.lineTo(x+42,Y+34);k.lineTo(x,Y+62)},'#0b5963',0)}g.restore();P(rr(x,y,42,h,6),0,5);P(rr(x-6,y+h-4,54,24,10),'#ffc93c',5)}
@@ -411,7 +440,7 @@ function order(c){
  const rm=c.rm.includes('beard')&&c.rm.includes('must')?['beard',...c.rm.filter(k=>k!=='beard'&&k!=='must')]:c.rm;
  const[p,q]=c.perm;
  const[u,v]=c.dye,dot=k=>`<i class="dot" style="background:${DYE[k][0]}"></i>${DYE[k][1]}色`;
- return[`把${c.dn}洗乾淨，泡泡也要沖掉`,`${list(rm)}清乾淨${c.keep.length?`，${list(c.keep)}要留著`:''}`,`瀏海剪到${BANG[c.cut[0]][1]}，兩邊剪到${SIDE[c.cut[1]][1]}`,'頭髮吹乾，再梳順',p===q?`整頭燙成${PERM[p]}`:`瀏海燙${PERM[p]}，兩邊燙${PERM[q]}`,u===v?`整頭染成${dot(u)}`:`瀏海染${dot(u)}，兩邊染${dot(v)}`]}
+ return[`把${c.dn}洗乾淨`,`${list(rm)}清乾淨${c.keep.length?`，${list(c.keep)}要留著`:''}`,`瀏海剪到${BANG[c.cut[0]][1]}，兩邊剪到${SIDE[c.cut[1]][1]}`,'頭髮吹乾，再梳順',p===q?`整頭燙成${PERM[p]}`:`瀏海燙${PERM[p]}，兩邊燙${PERM[q]}`,u===v?`整頭染成${dot(u)}`:`瀏海染${dot(u)}，兩邊染${dot(v)}`]}
 function newCustomer(){
  const b=FOLK[S.n%FOLK.length];cust={...b};
  if(S.n>=FOLK.length){cust.cut=[pick(['high','brow']),pick(['ear','chin','shoulder'])];cust.perm=[pick(['straight','wave','curl']),pick(['straight','wave','curl'])];if(cust.m){const k=Math.random()<.5;cust.rm=[...b.rm.filter(r=>r!=='must'),...(k?[]:['must'])];cust.keep=k?['must']:[]}else cust.rm=pick([['arm'],['leg'],['arm','leg']]);{const o=Object.keys(DYE).filter(k=>k!==b.own),u=pick(o);cust.dye=[u,Math.random()<.35?pick(o):u]}cust.hi=pick(['我又來了！這次想換個樣子。','上次大家都說好看，今天再麻煩你。','最近好忙，全身都黏黏的。']);
@@ -421,43 +450,66 @@ function newCustomer(){
  before=photo();dropRun();hud();panel();say(cust.hi,1e9)}
 function photo(){const c=document.createElement('canvas');c.width=300;c.height=330;const o=g,vb=[-40,-40,620,640];g=c.getContext('2d');g.scale(.62,.62);g.translate(-38,-46);wall(vb);grid(vb);mirror();at('portrait',()=>person(cust,'wear',mode==='result'?ex:'calm',[0,0]));g=o;return c}
 function startStep(i){
- step=i;mode='work';warned=done100=told=false;const id=STEPS[i].id;tool=STEPS[i].tools[0];strips=[];puffs=[];
+ step=i;mode='work';warned=done100=told=false;pat=1;began=false;usedT=late=peek=cutT=0;still();const id=STEPS[i].id;tool=STEPS[i].tools[0];if(id==='cut')grown=0;strips=[];puffs=[];
  if(id==='wash'){view='bath';peak=1;G1.locks.forEach(k=>k.mess=Math.min(k.mess,.35))}
  if(id==='shave'){G1.turban=true;G1.dirtOn=false;bubbles=[];view=G1.beard.length?'face':'body';G1.locks.forEach(k=>{k.wet=1;k.mess=.12})}
  if(id==='cut'){G1.turban=false;view='hair';bubbles=[];marks=[];G1.locks.forEach(k=>{k.wet=1;k.mess=.12})}
  if(id==='blow'||id==='perm'||id==='dye')view='hair';
  if(id==='dye'){dyeC=null;G1.locks.forEach(k=>{k.wet=0;k.heat=0;k.bins=Array.from({length:6},()=>({from:cust.hair,dye:null,q:0}));k.hc=null})}
  if(id==='perm')G1.locks.forEach(k=>{k.wet=0;k.heat=0});
- dirtyRun=true;hud();panel();say(['水溫剛剛好！','毛毛的地方就拜託你了。','別剪到我的耳朵喔。','好舒服的風～','要燙得漂漂亮亮的！','好期待新顏色！'][i],3)}
+ G1.locks.forEach(k=>{k.vis=seen(k)});dirtyRun=true;hud();panel();say(['水溫剛剛好！','毛毛的地方就拜託你了。','別剪到我的耳朵喔。','好舒服的風～','要燙得漂漂亮亮的！','好期待新顏色！'][i],3)}
+/* 完成度和黃圈用同一套標準：沒有漏掉的地方，就是滿的 */
+const READY=.965,snap=q=>q>=LV().th?1:q;
+const splitOf=id=>id==='perm'?cust.perm[0]!==cust.perm[1]:id==='dye'?cust.dye[0]!==cust.dye[1]:false;
+const front=(x,y)=>Math.abs(x)<96&&y<20; // 瀏海的範圍
+const canHit=(k,p,two)=>!(k.grp==='back'&&inFace(p[0],p[1]))&&(!two||(k.grp==='bang')===front(p[0],p[1]));
+const binAt=(k,j)=>Math.min(5,Math.floor(j*6/(k.pts.length-1)));
+const openBin=(k,i,two)=>k.pts.some((p,j)=>binAt(k,j)===i&&canHit(k,p,two));
+const IRON={straight:'flat',wave:'wand',curl:'roller'};
+const burnt=k=>k.burn>.15&&counts(k);
+function todo(){ // 還沒做好的地方：位置、圈的大小、要用的工具
+ const id=STEPS[step].id,L=G1.locks,o=[],two=splitOf(id),add=(x,y,r,t,v=view)=>o.push({x,y,r,t,v});
+ const mark=(k,t,f)=>{const v=k.pts.filter((p,j)=>j&&canHit(k,p,two)&&(!f||f(j)));if(v.length){const q=v[v.length*.6|0];add(q[0],q[1],15,t)}else if(f)mark(k,t)};
+ if(id==='wash'){for(const d of G1.dirt)if(d.hp>0)add(d.x,d.y,d.r+9,d.k==='skin'?'sponge':'shampoo');
+  if(!o.length)for(const b of bubbles)if(!o.some(q=>hyp(q.x-b.x,q.y-b.y)<70))add(b.x,b.y,34,'shower')}
+ if(id==='shave')for(const[a,v]of[[G1.beard,'face'],[G1.body,'body']])for(const h of a)if(h.on&&cust.rm.includes(h.reg)&&!o.some(q=>q.v===v&&hyp(q.x-h.x,q.y-h.y)<30))add(h.x,h.y,20,h.foam?'razor':'foam',v);
+ if(id==='cut')for(const k of L)if(!hidCut(k)&&cutQ(k)<1){const y=k.grp==='bang'?bangT():sideT(),q=tip(k),long=q[1]>y,c=long?k.pts.find(p=>p[1]>=y)||q:q,hid=k.grp==='back'&&inFace(c[0],y);const deep=!long&&k.grp==='back'&&Math.abs(q[0])<104;add((long&&hid)||deep?k.sd*122:c[0],long?y:deep?Math.min(y,60):c[1],15,long?'scissors':'grow')}
+ if(id==='blow'){const wet=L.some(k=>counts(k)&&k.wet>=.12);for(const k of L)if(counts(k)&&(wet?k.wet>=.12:k.mess>=.2))mark(k,wet?'dryer':'comb')}
+ if(id==='perm')for(const k of L)if(counts(k)){if(permQ(k)<1)mark(k,IRON[cust.perm[k.grp==='bang'?0:1]]);else if(S.lv<2&&burnt(k))mark(k,'oil')}
+ if(id==='dye'){const w=k=>cust.dye[k.grp==='bang'?0:1];for(const k of L)if(counts(k)&&dyeQ(k)<1)mark(k,'tint',j=>{const b=k.bins[binAt(k,j)];return b.dye!==w(k)||b.q<.9});for(const d of G1.spill)add(d.x,d.y,d.r+11,'towel')}
+ return o}
+const pending=()=>{const id=STEPS[step].id;return id==='dye'?G1.spill.length>0:id==='perm'&&S.lv<2&&G1.locks.some(burnt)};
+const bad=()=>{const id=STEPS[step].id,Q={cut:cutQ,perm:permQ,dye:dyeQ}[id];return!!Q&&G1.locks.some(k=>(id==='cut'?!hidCut(k):counts(k))&&Q(k)<.5)}; // 有一束明顯沒做到，就不算滿
+const enough=()=>progress()>=(done100?.9:READY)&&!bad(),ready=()=>enough()&&!pending(); // 到過滿就穩住，不會因為頭髮晃動又掉回去
 const sideT=()=>SIDE[cust.cut[1]][0],bangT=()=>BANG[cust.cut[0]][0];
-const cutScore=k=>{const b=k.grp==='bang',d=Math.abs(tip(k)[1]-(b?bangT():sideT()));return cl(1-(d-(b?15:19))/55)};
-const permScore=k=>{const t=cust.perm[k.grp==='bang'?0:1];if(t==='straight')return cl(1.12-k.A/.45);return k.type===t?cl(k.A/(t==='wave'?.85:1.5)*1.04):0};
-const dyeScore=k=>{const t=cust.dye[k.grp==='bang'?0:1];return k.bins?avg(k.bins.map(b=>b.dye===t?b.q:0)):0};
+const cutScore=k=>{const b=k.grp==='bang',d=Math.abs(tip(k)[1]-(b?bangT():sideT()));return cl(1-(d-(b?15:19)*LV().tol)/55)},cutQ=k=>snap(cutScore(k));
+const permScore=k=>{const t=cust.perm[k.grp==='bang'?0:1];if(t==='straight')return cl(1.12-k.A/.45);return k.type===t?cl(k.A/(t==='wave'?.85:1.5)*1.04):0},permQ=k=>snap(permScore(k));
+const dyeScore=k=>{const t=cust.dye[k.grp==='bang'?0:1];return k.bins?avg(k.bins.map(b=>b.dye===t?b.q:0)):0},dyeQ=k=>snap(dyeScore(k));
 function progress(){
- const L=G1.locks,id=STEPS[step].id;
- if(id==='wash'){const c=1-avg(G1.dirt.map(d=>Math.max(0,d.hp)));return c*.75+(c>.97?.25*(1-bubbles.length/Math.max(12,peak)):0)}
+ const id=STEPS[step].id,L=G1.locks.filter(k=>id==='cut'?!hidCut(k):counts(k));
+ if(id==='wash'){const c=1-avg(G1.dirt.map(d=>Math.max(0,d.hp)));return c*.75+(c>=1?.25*(1-bubbles.length/Math.max(12,peak)):0)}
  if(id==='shave'){const a=[...G1.beard,...G1.body].filter(h=>cust.rm.includes(h.reg));return a.length?a.filter(h=>!h.on).length/a.length:1}
- if(id==='cut')return avg(L.map(cutScore));
- if(id==='blow'){const d=1-avg(L.map(k=>k.wet));return d*.6+.4*d*(1-avg(L.map(k=>k.mess)))}
- if(id==='dye')return avg(L.map(dyeScore));
- return avg(L.map(permScore))}
-function score(){let p=progress()*100;const id=STEPS[step].id;
+ if(id==='cut')return avg(L.map(cutQ));
+ if(id==='blow'){const d=1-avg(L.map(k=>k.wet<.12?0:k.wet));return d*.6+.4*d*(1-avg(L.map(k=>k.mess<.2?0:k.mess)))}
+ if(id==='dye')return avg(L.map(dyeQ));
+ return avg(L.map(permQ))}
+function score(){let p=enough()?100:progress()*100;const id=STEPS[step].id;
  if(id==='shave'){const k=[...G1.beard,...G1.body].filter(h=>cust.keep.includes(h.reg));if(k.length)p-=k.filter(h=>!h.on).length/k.length*60;p-=Math.min(15,marks.length*1.5)}
- if(id==='dye'){p=p>=96.5?100:p;p-=Math.min(20,G1.spill.length*4)}
- if(id==='perm')p-=avg(G1.locks.map(k=>k.burn))*50;
- return Math.round(cl(p>=96.5?100:p,0,100))}
+ if(id==='dye')p-=Math.min(20,G1.spill.length*4);
+ if(id==='perm')p-=avg(G1.locks.map(k=>burnt(k)?k.burn:0))*50;
+ return Math.round(cl(p,0,100))}
 function finish(){
  if(mode!=='work'||curtain)return;const p=progress();
- if(p<.7&&!warned){warned=true;say('等一下，好像還沒弄好耶…真的要結束的話，再按一次完成。',4);return}
- scores[step]=score();chime();if(scores[step]>85)smile(1.5);const n=step+1;
+ if(!warned&&(S.lv>1?usedT<1.2:p<.7)){warned=true;say(S.lv>1?'這樣就好了嗎？真的要結束的話，再按一次完成。':'等一下，好像還沒弄好耶…真的要結束的話，再按一次完成。',4);return}
+ scores[step]=score();chime();if(scores[step]>85&&S.lv<2)smile(1.5);const n=step+1;
  swap(()=>n<STEPS.length?startStep(n):result())}
 function swap(fn){tool='';ptr.down=false;if(calm){fn();return}curtain={t:0,fn}}
 let tipN=0,stars=0;
 function result(){
- mode='result';view='portrait';G1.locks.forEach(k=>{k.wet=0});const s=avg(scores)*.88+mood*.12;stars=s>=95?5:s>=82?4:s>=65?3:s>=45?2:1;tipN=Math.round(s*.8+stars*12);S.coins+=tipN;S.n++;save();dirtyRun=true;
+ mode='result';view='portrait';G1.locks.forEach(k=>{k.wet=0});const s=mix(avg(scores),mood,LV().mood);stars=s>=95?5:s>=82?4:s>=65?3:s>=45?2:1;tipN=Math.round((s*.8+stars*12)*LV().x);S.coins+=tipN;S.n++;save();dirtyRun=true;
  ex=stars>2?'happy':'ouch';exT=1e9;hud();if(!calm&&stars>2)for(let i=0;i<90;i++)confetti.push({x:rnd(-60,620),y:rnd(-420,-10),v:rnd(110,230),r:rnd(TAU),w:rnd(-4,4),c:pick(['#d63a26','#ffc93c','#fffdf8','#0b5963','#ff8f9f'])});
  say(['嗚…我想戴帽子回家。','嗯…下次再麻煩你加油。','不錯喔，清爽多了！','好好看！我要跟朋友推薦這裡。','太完美了！這真的是我嗎？'][stars-1],1e9);if(stars>2)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',.25),i*130));panel()}
-const say=(t,d=2)=>{$('say').textContent=t;$('say').style.display='';sayT=d};
+const say=(t,d=2,w=0)=>{$('say').textContent=t;$('say').classList.toggle('warn',!!w);$('say').style.display='';sayT=d};
 const smile=d=>{ex='happy';exT=d};
 let lastOw=0;function ouch(t,m){if(T-lastOw>1.1){mood=cl(mood-m,0,100);lastOw=T;ex='ouch';exT=1;say(t,1.8);beep(520,.28,'square',.12,210);hud()}}
 
@@ -475,29 +527,34 @@ function swatches(){const b=$('dyes');if(!b)return;b.innerHTML=Object.entries(DY
 function icons(){for(const c of $('panel').querySelectorAll('#tools canvas')){const o=g,k=c.parentNode.dataset.t,[x,y,s]=ICO[k];g=c.getContext('2d');g.clearRect(0,0,168,168);g.save();g.scale(1.680,1.680);g.translate(50,50);g.scale(s,s);g.translate(x,y);g.lineCap=g.lineJoin='round';DRAW[k](false);g.restore();g=o}}
 function panel(){
  const p=$('panel');
- if(mode==='intro'){p.innerHTML=`<h2>${cust.n}</h2><p class="sub">${cust.job}・第 ${S.n+1} 位客人</p><ul class="order">${order(cust).map((t,i)=>`<li><b>${STEPS[i].n}</b><span>${t}</span></li>`).join('')}</ul><button class="go full" id="start">開始服務</button>`;
+ if(mode==='intro'){p.innerHTML=`<div class="who"><h2>${cust.n}</h2><span class="sub">${cust.job}・第 ${S.n+1} 位客人</span></div><ul class="order">${order(cust).map((t,i)=>`<li><b>${STEPS[i].n}</b><span>${t}</span></li>`).join('')}</ul><div class="lv" role="group" aria-label="難度">${LEVEL.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===S.lv}">${l.n}<small>小費 ${l.x} 倍</small></button>`).join('')}</div><p class="sub" id="lvd">${LV().d}</p><button class="go full" id="start">開始服務</button>`;
+  for(const b of p.querySelectorAll('.lv button'))b.onclick=()=>{au();beep(600,.07,'triangle',.18);S.lv=+b.dataset.i;save();for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b);$('lvd').textContent=LV().d};
   $('start').onclick=()=>{au();beep(700,.1,'triangle');swap(()=>startStep(0))}}
  else if(mode==='work'){const s={...STEPS[step]};if(s.id==='shave'){if(!G1.body.length){s.tools=['foam','razor'];s.hint='先噴泡泡再刮，才不會刮傷。'}else if(G1.beard.length)s.hint='先噴泡泡再刮。臉和手腳用畫面右下角切換，蜜蠟只能用在手腳。'}
-  p.innerHTML=`<h2>${goal()}</h2><p class="sub">${s.hint}</p><div class="bar" id="bar" role="progressbar" aria-label="這一步的進度"><i></i></div>${s.id==='dye'?'<div id="dyes" role="group" aria-label="染髮顏色"></div>':''}<div class="act${s.tools.length>3?' four':''}"><div id="tools">${s.tools.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}"><canvas width="168" height="168"></canvas>${TOOL[t]}</button>`).join('')}</div><button class="go" id="done">完成</button></div>`;
-  $('done').onclick=()=>{au();finish()};for(const b of $('tools').children)b.onclick=()=>{au();choose(b.dataset.t)};icons();swatches()}
- else{const lo=scores.indexOf(Math.min(...scores)),c=scores[lo]>=90?'每一步都做得很好。':`${STEPS[lo].n}可以再仔細一點。`;
+  if(S.lv>1&&s.id==='perm')s.tools=s.tools.filter(t=>t!=='oil');if(HINT[s.id]?.[S.lv]&&!(s.id==='shave'&&!G1.body.length&&S.lv<2))s.hint=HINT[s.id][S.lv]+(s.id==='shave'&&G1.beard.length&&G1.body.length?'臉和手腳用畫面右下角切換。':'');
+  p.innerHTML=`<div class="top"><h2 id="goal"></h2>${secret()?'<button id="ask">再問一次<small>心情會變差</small></button>':''}</div><p class="sub">${s.hint}</p><div class="${S.lv?'bars':''}">${S.lv>1?'':`<div>${S.lv?'<span>進度</span>':''}<div class="bar" id="bar" role="progressbar" aria-label="這一步的進度"><i></i></div></div>`}${S.lv?'<div><span>耐心</span><div class="bar" id="pat" role="progressbar" aria-label="客人的耐心"><i></i></div></div>':''}</div>${s.id==='dye'?'<div id="dyes" role="group" aria-label="染髮顏色"></div>':''}<div class="act${s.tools.length>3?' four':''}"><div id="tools">${s.tools.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}"><canvas width="168" height="168"></canvas>${TOOL[t]}</button>`).join('')}</div><button class="go" id="done">完成</button></div>`;
+  $('done').onclick=()=>{au();finish()};for(const b of $('tools').children)b.onclick=()=>{au();choose(b.dataset.t)};icons();swatches();headline();pt=-1;if(grown>=9)noGrow();if(secret())$('ask').onclick=()=>{au();mood=cl(mood-8,0,100);hud();peek=4;headline();say('唉唷，我剛剛不是說過了嗎？',2.5);beep(520,.2,'square',.1,380)}}
+ else{const lo=scores.indexOf(Math.min(...scores)),c=(S.lv?`${LV().n}，小費 ${LV().x} 倍。`:'')+(scores[lo]>=90?'每一步都做得很好。':`${STEPS[lo].n}可以再仔細一點${S.lv>1?`，客人要的是：${order(cust)[lo]}`:''}。`);
   p.innerHTML=`<h2>${cust.n}給你 ${tipN} 元小費</h2><div class="stars" role="img" aria-label="${stars} 顆星">${[1,2,3,4,5].map(i=>STAR(i<=stars)).join('')}</div><p class="sub">${c}</p><div class="shots"><figure id="f1"></figure><figure id="f2"></figure></div>${STEPS.map((s,i)=>`<div class="sc"><span>${s.n}</span><div class="bar${scores[i]>=90?' full':''}"><i style="width:${scores[i]}%"></i></div><span>${scores[i]}</span></div>`).join('')}<h2 style="margin-top:12px">用小費升級工具</h2><div class="shop">${SHOP.map(([k,n,d,c])=>`<div><span>${n}<br><span class="sub">${d}</span></span><button data-k="${k}" ${has(k)||S.coins<c?'disabled':''}>${has(k)?'已經有了':c+' 元'}</button></div>`).join('')}</div><button class="go full" id="next">下一位客人</button>`;
   $('f1').append(before,'之前');$('f2').append(photo(),'之後');
   $('next').onclick=()=>{au();swap(newCustomer)};
   for(const b of p.querySelectorAll('.shop button'))b.onclick=()=>{const it=SHOP.find(s=>s[0]===b.dataset.k);if(has(it[0])||S.coins<it[3])return;S.coins-=it[3];S.up.push(it[0]);save();au();chime();const y=p.scrollTop;hud();panel();p.scrollTop=y}}
  p.scrollTop=0}
-function choose(t){tool=t;for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.t===t);beep(500,.06,'triangle',.15)}
+const secret=()=>S.lv>1&&['shave','cut','perm','dye'].includes(STEPS[step].id);
+function headline(){const h=$('goal');if(!h)return;const k=secret()&&peek<=0;h.innerHTML=k?`${STEPS[step].n}：客人剛剛怎麼說的？`:goal();if($('ask'))$('ask').disabled=!k}
+function noGrow(){const b=$('tools')?.querySelector('[data-t=grow]');if(b)b.disabled=true}
+function choose(t){if(t==='grow'&&grown>=9)return;tool=t;for(const b of $('tools').children)b.setAttribute('aria-pressed',b.dataset.t===t);beep(500,.06,'triangle',.15)}
 $('mute').onclick=()=>{S.mute=!S.mute;save();if(!S.mute)au();for(const k in loops)loop(k,false);hud()};
-const turn=v=>{view=v;ex='calm';$('say').style.display='none';sayT=0;held=null;hud()};
+const turn=v=>{view=v;still();ex='calm';$('say').style.display='none';sayT=0;held=null;hud()};
 $('zFace').onclick=()=>turn('face');$('zBody').onclick=()=>turn('body');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveRun();ptr.down=false;held=null;for(const k in loops)loop(k,false)}});
-addEventListener('keydown',e=>{if(mode==='work'&&/^[1-4]$/.test(e.key)){const t=STEPS[step].tools[e.key-1];if(t)choose(t)}});
+addEventListener('keydown',e=>{if(mode==='work'&&/^[1-4]$/.test(e.key)){const b=$('tools')?.children[e.key-1];if(b)choose(b.dataset.t)}});
 
 /* ───────── 記住做到哪裡：重新整理或關掉再開，接著玩 ───────── */
 const RUN='bubble-salon-run',PIC='bubble-salon-before';let dirtyRun=false,savedAt=0;
 function saveRun(){
  if(mode==='intro'||curtain)return;dirtyRun=false;savedAt=T;
- try{const L=G1.locks,o={v:1,n:S.n,mode,step,view,tool,mood,scores,cust,peak,dyeC,tipN,stars,marks,bubbles,puffs,strips:strips.filter(q=>!q.fly),beard:G1.beard,body:G1.body,spill:G1.spill,dirtOn:G1.dirtOn,turban:G1.turban,
+ try{const L=G1.locks,o={v:1,n:S.n,mode,step,view,tool,mood,scores,cust,peak,dyeC,tipN,stars,marks,bubbles,puffs,strips:strips.filter(q=>!q.fly),beard:G1.beard,body:G1.body,spill:G1.spill,dirtOn:G1.dirtOn,turban:G1.turban,more:[pat,began,usedT,late,grown,cutT],
   locks:L.map(({pts,path,...k})=>k),dirt:G1.dirt.map(d=>d.L?{...d,L:d.L.map(k=>L.indexOf(k))}:d)};
   localStorage.setItem(RUN,JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*1e4)/1e4:v))}catch{}}
 const dropRun=()=>{try{localStorage.removeItem(RUN);localStorage.setItem(PIC,before.toDataURL('image/jpeg',.85))}catch{}};
@@ -506,7 +563,7 @@ function loadRun(){
   if(!o||o.v!==1||o.n!==S.n||!STEPS[o.step]||!VIEW[o.view]||!['work','result'].includes(o.mode)||o.locks.length!==32)return false;
   const L=o.locks.map(k=>({...k,pts:[]}));L.forEach(shape);
   cust=o.cust;G1={locks:L,beard:o.beard,body:o.body,spill:o.spill,dirtOn:o.dirtOn,turban:o.turban,dirt:o.dirt.map(d=>d.L?{...d,L:d.L.map(i=>L[i])}:d)};
-  ({mode,step,view,tool,mood,scores,peak,dyeC,tipN,stars,marks,bubbles,puffs,strips}=o);
+  if(o.more)[pat,began,usedT,late,grown,cutT]=o.more;({mode,step,view,tool,mood,scores,peak,dyeC,tipN,stars,marks,bubbles,puffs,strips}=o);
   before=document.createElement('canvas');before.width=300;before.height=330;if(img?.startsWith('data:image/jpeg')){const i=new Image(),b=before;i.onload=()=>b.getContext('2d').drawImage(i,0,0);i.src=img}
   if(mode==='work'&&!STEPS[step].tools.includes(tool))tool=STEPS[step].tools[0];
   if(mode==='result'){ex=stars>2?'happy':'calm';exT=1e9}
@@ -518,8 +575,9 @@ const cross=(ax,ay,bx,by,cx,cy,dx,dy)=>{const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);
 function snip(ax,ay,bx,by){let n=0;for(const k of G1.locks){const p=k.pts;for(let i=2;i<p.length;i++){const t=cross(p[i-1][0],p[i-1][1],p[i][0],p[i][1],ax,ay,bx,by);if(t<0)continue;if(k.grp==='back'&&inFace(p[i][0],p[i][1]))continue;if(k.grp==='side'&&Math.abs(p[i][1]-bangT())<24&&sideT()-bangT()>30)continue;
   const s=mix(p[i-1][3],p[i][3],t);if(k.len-s<4)break;const rest=p.slice(i-1);if(rest.length>1){const cx=avg(rest.map(q=>q[0])),cy=avg(rest.map(q=>q[1]));bits.push({p:rest.map(q=>[q[0]-cx,q[1]-cy]),x:cx,y:cy,vx:rnd(-40,40),vy:rnd(-60,0),r:0,w:rnd(-3,3),lw:k.w*1.3,c:mc(cust.hair,'#1d1220',k.wet*.24)})}
   k.len=Math.max(14,s);k.cut=1;k.sv+=rnd(-3,3);n++;if(k.grp!=='bang')behind(k.sd,p[i][1]);break}}
+ if(!n&&Math.abs(ax+bx)>120&&Math.abs(ay-sideT())<26)behind(Math.sign(ax+bx),ay);
  if(n){hiss(.07,5200,.3);beep(1900,.04,'square',.05,1200)}return n}
-function behind(sd,y){for(const k of G1.locks){if(k.grp!=='back'||k.sd!==sd||tip(k)[1]<y+4)continue;const q=k.pts.find(v=>v[1]>=y)||k.pts[0];if(inFace(q[0],y)){k.len=Math.max(14,q[3]);k.cut=1}}}
+function behind(sd,y){for(const k of G1.locks){if(k.grp!=='back'||k.sd!==sd||tip(k)[1]<y+4)continue;const q=k.pts.find(v=>v[1]>=y)||k.pts[0];if(inFace(q[0],y)||y<k.pts[0][1]+10){k.len=Math.max(14,q[3]);k.cut=1}}}
 let shot=0;
 function work(dt){ // 手動得很快時，把中間的路也補上
  const a=ptr.px,b=ptr.py,x=ptr.x,y=ptr.y,n=cl(Math.ceil(hyp(x-a,y-b)/12),1,14);
@@ -528,12 +586,12 @@ function work(dt){ // 手動得很快時，把中間的路也補上
 function use(dt){
  const p=[ptr.x,ptr.y],mv=hyp(ptr.x-ptr.px,ptr.y-ptr.py);
  if(view==='bath'||view==='face'||view==='hair'){const v=VIEW[view][2],[x,y]=loc(view,p),[qx,qy]=loc(view,[ptr.px,ptr.py]);local(x,y,qx,qy,mv/v,v,dt)}
- else if(view==='body')onBody(p[0],p[1],mv,dt)}
+ else if(view==='body')onBody(p[0]-jig.x,p[1]-jig.y,mv,dt)}
 function local(x,y,qx,qy,mv,v,dt){
  const L=G1.locks,hairHit=()=>y<-70&&inFace(x*.86,y*.72)||L.some(k=>near(k,x,y,24)),skinHit=()=>inFace(x,y)||(Math.abs(x)<(cust.m?184:172)&&y>95&&y<268);
  if(tool==='sponge'||tool==='shampoo'){
   const sp=tool==='sponge',r=(sp?(has('sponge')?58:42):46),kind=sp?'skin':'hair',hit=sp?skinHit():hairHit();
-  for(const d of G1.dirt)if(d.k===kind&&d.hp>0&&hyp(d.x-x,d.y-y)<r+d.r*.5){d.hp-=(mv/(sp&&has('sponge')?130:210))+dt*.12;if(d.hp<=.1){d.hp=0;beep(rnd(700,1100),.1,'sine',.2,1500);spark(x,y)}}
+  for(const d of G1.dirt)if(d.k===kind&&d.hp>0&&hyp(d.x-x,d.y-y)<r+d.r*.5){d.hp-=(mv/(sp&&has('sponge')?130:210))+dt*.12;if(d.hp<=.25){d.hp=0;beep(rnd(700,1100),.1,'sine',.2,1500);spark(x,y)}}
   if(hit&&mv>.5&&bubbles.length<170&&Math.random()<cl(mv/9)){const a=rnd(TAU),q=rnd(r*.8);bubbles.push({x:x+Math.cos(a)*q,y:y+Math.sin(a)*q,r:rnd(8,18)});peak=Math.max(peak,bubbles.length);if(Math.random()<.2)beep(rnd(500,900),.05,'sine',.07,1300)}
   if(!hit&&mv>6&&T-lastTip>6){const w=sp?hairHit():skinHit();if(w){lastTip=T;say(sp?'頭髮要用洗髮精喔！':'身體要用沐浴球喔！',2)}}}
  if(tool==='shower'){for(let i=0;i<3;i++)drops.push({x:x+rnd(-32,32),y:y+4,vx:rnd(-14,14),vy:rnd(420,560),l:rnd(.25,.55),v:view});
@@ -543,22 +601,25 @@ function local(x,y,qx,qy,mv,v,dt){
  if(tool==='razor'&&mv>.3){const r=(has('razor')?27:19);shave(G1.beard,x,y,r,mv);for(let i=puffs.length;i--;)if(puffs[i].v==='face'&&hyp(puffs[i].x-x,puffs[i].y-y)<r+4)puffs.splice(i,1)}
  if(tool==='wax'&&T-lastTip>2){lastTip=T;ouch('臉不可以用蜜蠟啦！',2)}
  if(tool==='scissors'){snip(x-19,y,x+19,y);if(mv>1)snip(qx,qy,x,y)}
- if(tool==='grow'){for(let i=0;i<2;i++)drops.push({x,y:y-6,vx:rnd(-120,120),vy:rnd(40,170),l:.35,v:view,c:'#c8f0a8'});for(const k of L)if(near(k,x,y,38)&&k.len<400){k.len+=70*dt;k.sv+=rnd(-.4,.4)}}
+ if(tool==='grow'){if(S.lv>1&&(grown+=dt)>3){grown=9;noGrow();choose('scissors');say('生髮水噴完了！',2);return}for(let i=0;i<2;i++)drops.push({x,y:y-6,vx:rnd(-120,120),vy:rnd(40,170),l:.35,v:view,c:'#c8f0a8'});
+  // 噴瀏海只長瀏海；噴旁邊就長那一側，後面的頭髮跟著長到一樣長
+  const F=Math.abs(x)<96&&y<100,sd=x<0?-1:1,A=L.filter(k=>k.sd===sd&&k.grp==='side'),end=Math.max(...A.map(k=>tip(k)[1])),lag=L.some(k=>k.sd===sd&&k.grp==='back'&&tip(k)[1]<end-14);
+  for(const k of L){if(k.len>=400||!(F?k.grp==='bang'&&near(k,x,y,38):k.sd===sd&&Math.abs(x)<200&&(k.grp==='side'?tip(k)[1]<y-10||(!lag&&near(k,x,y,38)):k.grp==='back'&&(tip(k)[1]<end-4||(!lag&&near(k,x,y,38))))))continue;k.len+=(lag&&k.grp==='back'?130:70)*dt;k.sv+=rnd(-.4,.4)}}
  if(tool==='dryer'){const a=Math.atan2(-20-y,-x),r=has('dryer')?112:84,hx=x+Math.cos(a)*52,hy=y+Math.sin(a)*52;
   for(let i=0;i<2;i++)drops.push({x:x+Math.cos(a)*10,y:y+Math.sin(a)*10+rnd(-9,9),vx:Math.cos(a)*rnd(330,470),vy:Math.sin(a)*rnd(330,470)+rnd(-60,60),l:rnd(.16,.32),v:view,air:1});
-  for(const k of L){if(!near(k,hx,hy,r))continue;const m=k.pts[k.pts.length>>1],q=cl(1.25-hyp(m[0]-hx,m[1]-hy)/(r*1.7),.35,1),A=k.sd>0?a:Math.PI-a,th=k.sd>0?m[2]:Math.PI-m[2];
+  for(const k of L){if(!counts(k)||!near(k,hx,hy,r))continue;const m=k.pts[k.pts.length>>1],q=cl(1.25-hyp(m[0]-hx,m[1]-hy)/(r*1.7),.35,1),A=k.sd>0?a:Math.PI-a,th=k.sd>0?m[2]:Math.PI-m[2];
    k.f+=Math.sin(A-th)*70*q+Math.sin(T*27+k.ph)*38*q;const w0=k.wet;k.wet=cl(k.wet-dt*(has('dryer')?1.25:.8)*q);if(w0>0)k.mess=cl(k.mess+(w0-k.wet)*(.55+Math.abs(k.r[0])*.5));
-   k.heat+=dt*q;if(k.heat>3.4&&k.wet<=0){k.heat=1.8;ouch('燙燙燙！換個地方吹！',5)}}}
+   k.heat+=dt*q*LV().heat;if(k.heat>3.4&&k.wet<=0){k.heat=1.8;ouch('燙燙燙！換個地方吹！',5)}}}
  if(tool==='comb'){let n=0;for(const k of L)if(near(k,x,y,34)){const o=k.mess;k.mess=cl(k.mess-mv/210,0,1);k.sv+=cl((x-qx)*k.sd*-.05,-2,2);n+=o>.02}if(n&&mv>3&&Math.random()<.25)hiss(.05,2600,.07)}
- if(PTYPE[tool]){const[ty,ta,la]=PTYPE[tool],sp=has('iron')?1.9:1.15;let n=0;for(const k of L){if(!(k.grp==='back'?near(k,x,y,30):k.pts.some(p=>(k.grp==='side'?p[1]>-32:Math.abs(p[0])<80)&&(p[0]-x)**2+(p[1]-y)**2<900)))continue;n++;k.heat+=dt;k.mess=cl(k.mess-dt*1.5);
+ if(PTYPE[tool]){const[ty,ta,la]=PTYPE[tool],sp=has('iron')?1.9:1.15;const two=splitOf('perm'),F=front(x,y);let n=0;for(const k of L){if((two&&(k.grp==='bang')!==F)||!counts(k)||!near(k,x,y,30))continue;n++;k.heat+=dt*LV().heat;k.mess=cl(k.mess-dt*1.5);
    if(ty==='straight'){k.A=Math.max(0,k.A-dt*1.5*sp);if(k.A<.02)k.type='straight'}
    else{if(k.type!==ty){k.A-=dt*3;if(k.A<=.08){k.type=ty;k.lam=la;k.A=.08}}else k.A=Math.min(ta,k.A+dt*ta*sp)}
    if(k.heat>2.6){k.burn=cl(k.burn+dt*.8);if(Math.random()<.2)drops.push({x:x+rnd(-12,12),y,vx:rnd(-14,14),vy:rnd(-90,-50),l:.8,v:view,smoke:1});if(k.burn>.25)ouch('有燒焦味！快移開！',6)}}
   if(n&&Math.random()<.12)drops.push({x:x+rnd(-16,16),y,vx:rnd(-8,8),vy:rnd(-60,-30),l:.6,v:view,smoke:1,w:1});if(n&&Math.random()<.05)hiss(.12,6500,.04)}
  if(tool==='tint'){
   if(!dyeC){if(T-lastTip>2.5){lastTip=T;say('先選一個顏色吧！',2)}return}
-  const two=cust.dye[0]!==cust.dye[1],front=Math.abs(x)<96&&y<20,amt=mv/75+dt*1.1;let n=0;
-  for(const k of L){if(!k.bins||(two&&(k.grp==='bang')!==front))continue;const hit=new Set(),m=k.pts.length-1;k.pts.forEach((p,i)=>{if((p[0]-x)**2+(p[1]-y)**2>1024||(k.grp==='back'&&inFace(p[0],p[1])))return;hit.add(Math.min(5,Math.floor(i*6/m)))});
+  const two=splitOf('dye'),F=front(x,y),amt=mv/75+dt*1.1;let n=0;
+  for(const k of L){if(!k.bins||!counts(k)||(two&&(k.grp==='bang')!==F))continue;const hit=new Set(),m=k.pts.length-1;k.pts.forEach((p,i)=>{if((p[0]-x)**2+(p[1]-y)**2>1024||(k.grp==='back'&&inFace(p[0],p[1])))return;hit.add(Math.min(5,Math.floor(i*6/m)))});
    if(!hit.size)continue;n++;k.last=dyeC;for(const i of hit)tinge(k.bins[i],dyeC,amt);settle(k)}
   if(n){if(mv>1&&Math.random()<.12){hiss(.06,1900,.06);drops.push({x:x+rnd(-14,14),y:y+8,vx:rnd(-20,20),vy:rnd(20,60),l:.35,v:view,c:DYE[dyeC][0]})}}
   else if(mv>.6&&inFace(x*1.1,y)&&y>-40&&T-spillT>.2&&G1.spill.length<10&&!L.some(k=>near(k,x,y,20))){spillT=T;G1.spill.push({x,y,r:rnd(9,13),a:rnd(-.5,.5),c:DYE[dyeC][0],hp:1,s:lumps(),o:Array.from({length:12},()=>rnd(-1,1))});if(T-lastTip>4){lastTip=T;ouch('沾到臉了！用毛巾幫我擦掉。',2)}}}
@@ -576,8 +637,8 @@ function onBody(x,y,mv,dt){
 function press(){
  if(mode!=='work'||curtain)return;
  if(view==='bath'&&hyp(ptr.x-480,ptr.y-468)<36){beep(900,.09,'square',.12,620);setTimeout(()=>beep(760,.12,'square',.12,480),100);say('呱！',1);return}
- if(tool==='wax'&&view==='body'){const s=onStrip(ptr.x,ptr.y);if(s){held=s;s.gx=ptr.x;s.gy=ptr.y;return}
-  const L=limbs(cust);let b=null,m=1e9;for(const l of L){const vx=l.x2-l.x1,vy=l.y2-l.y1,t=cl(((ptr.x-l.x1)*vx+(ptr.y-l.y1)*vy)/(vx*vx+vy*vy),l.reg==='leg'?.32:.16,.86),q=[l.x1+vx*t,l.y1+vy*t],d=hyp(q[0]-ptr.x,q[1]-ptr.y)-l.w;if(d<m){m=d;b=[q,Math.atan2(vy,vx)]}}
+ if(tool==='wax'&&view==='body'){const X=ptr.x-jig.x,Y=ptr.y-jig.y,s=onStrip(X,Y);if(s){held=s;s.gx=X;s.gy=Y;return}
+  const L=limbs(cust);let b=null,m=1e9;for(const l of L){const vx=l.x2-l.x1,vy=l.y2-l.y1,t=cl(((X-l.x1)*vx+(Y-l.y1)*vy)/(vx*vx+vy*vy),l.reg==='leg'?.32:.16,.86),q=[l.x1+vx*t,l.y1+vy*t],d=hyp(q[0]-X,q[1]-Y)-l.w;if(d<m){m=d;b=[q,Math.atan2(vy,vx)]}}
   if(m<14&&strips.filter(s=>!s.fly).length<4){strips.push({x:b[0][0],y:b[0][1],a:b[1],pull:0});beep(320,.08,'sine',.25);if(T-lastTip>5){lastTip=T;say('貼好了！按住貼布往外拉。',2.5)}}}}
 const spark=(x,y)=>{for(let i=0;i<5;i++)pops.push({x,y,a:rnd(TAU),t:0,v:view})};
 
@@ -588,7 +649,7 @@ new ResizeObserver(size).observe($('stage'));
 const move=e=>{const r=cv.getBoundingClientRect(),t=e.pointerType==='touch';ptr.touch=t;ptr.x=(e.clientX-r.left-ox)/sc;ptr.y=(e.clientY-r.top-(t&&tool!=='wax'?34:0)-oy)/sc;ptr.on=true};
 cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)}catch{}move(e);ptr.px=ptr.x;ptr.py=ptr.y;ptr.down=true;press();e.preventDefault()});
 cv.addEventListener('pointermove',move);
-const up=e=>{dirtyRun=true;if(ptr.down&&mode==='work'&&tool&&!curtain&&hyp(ptr.x-ptr.px,ptr.y-ptr.py)>2)work(.016);ptr.down=false;if(held){held.pull=0;held=null}if(e.pointerType==='touch')ptr.on=false};
+const up=e=>{dirtyRun=true;if(ptr.down&&mode==='work'&&tool&&!curtain&&hyp(ptr.x-ptr.px,ptr.y-ptr.py)>2)work(.016);ptr.down=false;if(S.lv>1&&tool==='grow'&&mode==='work'&&grown>0&&grown<9){grown=9;noGrow();choose('scissors');say('生髮水用掉了！',2)}if(held){held.pull=0;held=null}if(e.pointerType==='touch')ptr.on=false};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!ptr.down)ptr.on=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 // 只有下方的說明欄可以上下滑，而且滑到底就停；其他地方的拖動都不交給瀏覽器
@@ -603,54 +664,77 @@ function guide(){ // 剪髮參考線
  line(-84,84,bangT());const y=sideT();line(-172,-60,y);line(60,172,y);g.setLineDash([]);
  g.font=`19px ${FONT}`;g.textAlign='center';const tag=(x,y,t)=>{const w=g.measureText(t).width+18;P(rr(x-w/2,y-15,w,29,9),'#fffdf8',3.5);g.fillStyle=OUT;g.fillText(t,x,y+6)};
  tag(-212,y,'兩邊');tag(-206,bangT()-(Math.abs(bangT()-y)<40?26:0),'瀏海')}
-function leftover(){ // 快做完時，圈出漏掉的地方
- const id=STEPS[step].id,p=progress();if(ptr.down||p<.5)return;
- if(id==='dye')for(const d of G1.spill){const r=d.r+11+(calm?0:Math.sin(T*6)*3);P(el(d.x,d.y,r,r),0,8,OUT);P(el(d.x,d.y,r,r),0,4,'#ffc93c')}
- if(p>.96)return;
- if(id==='wash'){for(const d of G1.dirt)if(d.hp>0){const r=d.r+9+(calm?0:Math.sin(T*6)*3);P(el(d.x,d.y,r,r),0,8,OUT);P(el(d.x,d.y,r,r),0,4,'#ffc93c')}return}
- if(id!=='blow'&&id!=='perm'&&id!=='dye')return;
- const wet=avg(G1.locks.map(k=>k.wet))>.04,need=k=>id==='blow'?(wet?k.wet>.12:k.mess>.2):(id==='dye'?dyeScore:permScore)(k)<.8;let n=0;
- for(const k of G1.locks){if(n>5||!seen(k)||!need(k))continue;const v=k.pts.filter(p=>k.grp!=='back'||!inFace(p[0],p[1])),q=v[v.length*.6|0];n++;const r=15+(calm?0:Math.sin(T*6)*3);P(el(q[0],q[1],r,r),0,8,OUT);P(el(q[0],q[1],r,r),0,4,'#ffc93c')}}
+function leftover(){ // 快做完時，圈出漏掉的地方（只有初級）
+ if(S.lv||ptr.down||progress()<.5||(ready()))return;const w=calm?0:Math.sin(T*6)*3;
+ for(const q of todo().filter(q=>q.v===view).slice(0,6)){P(el(q.x,q.y,q.r+w,q.r+w),0,8,OUT);P(el(q.x,q.y,q.r+w,q.r+w),0,4,'#ffc93c')}}
 function draw(){
  const d=cv.width/cw,b=[-ox/sc-4,-oy/sc-4,(cw-ox)/sc+4,(ch-oy)/sc+4];g=G;g.setTransform(d*sc,0,0,d*sc,ox*d,oy*d);g.lineCap=g.lineJoin='round';
  const c=cust,look=ptr.on&&mode==='work'?[(ptr.x-280)/160,(ptr.y-VIEW[view][1])/160]:[Math.sin(T*.7)*.4,0];
  scene(view,b);const bob=calm?0:Math.sin(T*2)*1.6;
- if(view==='body')bodyDraw(c,ex,look);
- else{g.save();g.translate(0,bob);at(view,()=>{person(c,view==='portrait'?'wear':view==='hair'?'cape':'bath',ex,look);if(view==='bath'){foamDraw(bubbles);if(mode==='work'&&!curtain)leftover()}});g.restore()}
+ if(view==='body'){g.save();g.translate(jig.x,jig.y);bodyDraw(c,ex,look);g.restore()}
+ else{g.save();g.translate(0,bob);at(view,()=>{person(c,view==='portrait'?'wear':view==='hair'?'cape':'bath',ex,look);if(view==='bath')foamDraw(bubbles)});g.restore()}
  if(view==='bath')tub();
  // 泡泡、紅痕、貼布
  const pv=()=>{foamDraw(puffs.filter(p=>p.v===view),.8);for(const m of marks)if(m.v===view){P(ln(m.x-7,m.y-m.a*7,m.x+7,m.y+m.a*7),0,3.5,'#e8442e')}};
- if(view==='face')at('face',pv);if(view==='body')pv();
- for(const s of strips){g.save();g.translate(s.x,s.y);g.rotate(s.a+(s.r||0));const k=cl((s.pull||0)/52);P(rr(-40,-22,80,44,5),'#fff3d6',4.5);P(rr(-33,-15,56,30,6),'#f2a21c',0);P(el(-18,-6,8,3.5),'#ffd980',0);if(k>0)P(rr(40-k*34,-22,k*34,44,5),'#e8d2a4',4);if(s.fly&&s.n){for(let i=0;i<Math.min(14,s.n);i++)P(ln(-28+i*4,-6+(i*7)%16,-25+i*4,2+(i*7)%16),0,2.5,mc(c.hair,'#1d1220',.2))}g.restore()}
+ if(view==='face')at('face',pv);if(view==='body'){g.save();g.translate(jig.x,jig.y);pv();g.restore()}
+ for(const s of strips){g.save();g.translate(s.x+jig.x,s.y+jig.y);g.rotate(s.a+(s.r||0));const k=cl((s.pull||0)/52);P(rr(-40,-22,80,44,5),'#fff3d6',4.5);P(rr(-33,-15,56,30,6),'#f2a21c',0);P(el(-18,-6,8,3.5),'#ffd980',0);if(k>0)P(rr(40-k*34,-22,k*34,44,5),'#e8d2a4',4);if(s.fly&&s.n){for(let i=0;i<Math.min(14,s.n);i++)P(ln(-28+i*4,-6+(i*7)%16,-25+i*4,2+(i*7)%16),0,2.5,mc(c.hair,'#1d1220',.2))}g.restore()}
  if(view!=='body')at(view,()=>{
   for(const q of bits){g.save();g.translate(q.x,q.y);g.rotate(q.r);const pl=()=>{g.beginPath();q.p.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke()};g.lineCap='butt';g.lineWidth=q.lw+7;g.strokeStyle=OUT;pl();g.lineWidth=q.lw;g.strokeStyle=q.c;pl();g.restore()}
-  g.lineCap='round';if(mode==='work'&&STEPS[step].id==='cut'&&!curtain)guide();if(mode==='work'&&view==='hair'&&step>2&&!curtain)leftover()});
+  g.lineCap='round';if(mode==='work'&&STEPS[step].id==='cut'&&!curtain&&(!S.lv||(S.lv===1&&cutT<5)))guide();});
  const parts=()=>{for(const q of drops){if(q.v!==view)continue;if(q.smoke){g.globalAlpha=cl(q.l)*.7;P(el(q.x,q.y,12-q.l*6,12-q.l*6),q.w?'#ffffff':'#7b6a6a',0);g.globalAlpha=1}else if(q.air){g.globalAlpha=.75;P(ln(q.x,q.y,q.x-q.vx*.06,q.y-q.vy*.06),0,3.5,'#fffdf8');g.globalAlpha=1}else P(ln(q.x,q.y,q.x-q.vx*.03,q.y-q.vy*.03),0,4,q.c||'#bfeaf5')}
   for(const p of pops)if(p.v===view){const r=10+p.t*60;P(ln(p.x+Math.cos(p.a)*r,p.y+Math.sin(p.a)*r,p.x+Math.cos(p.a)*(r+9),p.y+Math.sin(p.a)*(r+9)),0,4,'#ffc93c')}};
- view==='body'?parts():at(view,parts);
+ const own=f=>{if(view==='body'){g.save();g.translate(jig.x,jig.y);f();g.restore()}else at(view,f)};own(parts);if(mode==='work'&&!curtain)own(leftover);
  if(mode==='result')for(const q of confetti){g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle=q.c;g.fillRect(-6,-4,12*Math.abs(Math.cos(q.r*1.7))+2,8);g.restore()}
  if(mode==='work'&&ptr.on&&tool&&!curtain&&!(tool==='wax'&&held)){g.save();g.translate(ptr.x,ptr.y);if(tool==='dryer'){const p=loc('hair',[ptr.x,ptr.y]);const a=Math.atan2(-20-p[1],-p[0]);g.rotate(a+Math.PI);if(Math.cos(a)>0)g.scale(1,-1)}const z=tool==='sponge'&&has('sponge')?1.35:tool==='razor'&&has('razor')?1.3:view==='body'&&tool==='razor'?1:1.12;g.scale(z,z);DRAW[tool](ptr.down);g.restore()}
  if(curtain){const t=curtain.t<.5?curtain.t*2:2-curtain.t*2,e=1-(1-cl(t))**2,W=(b[2]-b[0])/2+20;for(const s of[0,1]){g.save();g.translate(s?b[2]-W*e:b[0]+W*e-W,0);for(let i=0;i<W/44+1;i++){g.fillStyle=i&1?'#fffdf8':'#d63a26';g.fillRect(i*44,b[1],45,b[3]-b[1]);g.fillStyle='rgba(58,34,48,.12)';g.fillRect(i*44+31,b[1],13,b[3]-b[1])}P(ln(s?0:W,b[1],s?0:W,b[3]),0,6);g.restore()}}}
+const still=()=>Object.assign(jig,{x:0,y:0,p:'',t:0,tick:0,rest:0,next:S.lv>1?rnd(2.4,4):rnd(5,9)});
+function fidget(dt,using){ // 中級偶爾動一下；高級刮毛和剪髮時會怕癢，先出聲再躲開
+ const id=STEPS[step].id,shy=S.lv>1&&(id==='shave'||id==='cut'),sharp=using&&(tool==='razor'||tool==='scissors');
+ if(!jig.p){jig.x*=.8;jig.y*=.8;
+  if(shy){jig.tick=Math.max(0,jig.tick+(sharp?dt:-dt*.7));if(jig.tick>jig.next){jig.p='tell';jig.t=.9;jig.rest=0;ex='ouch';exT=.9;say(pick(['噗…好癢！','等、等一下，好癢！','哈哈…那裡好癢！']),.9,1);beep(760,.16,'triangle',.18,980)}}
+  else if((jig.next-=dt)<0){jig.p='move';jig.big=0;jig.t=jig.d=1.5;jig.ax=rnd(18,28)*pick([-1,1]);jig.ay=rnd(-14,14);if(Math.random()<.35)say(pick(['啊，抱歉，我動了一下。','脖子有點痠…','那是什麼聲音？']),1.6)}}
+ else if(jig.p==='tell'){jig.t-=dt;jig.x=calm?0:Math.sin(T*42)*3.5;if(!ptr.down&&(jig.rest+=dt)>.3){still();say('呼…好多了，繼續吧。',1.4)}
+  else if(jig.t<0&&jig.p==='tell'){jig.p='move';jig.big=1;jig.hit=0;jig.t=jig.d=1.1;jig.ax=rnd(48,64)*pick([-1,1]);jig.ay=rnd(16,26)*pick([-1,1])}}
+ else{jig.t-=dt;const u=Math.sin(Math.PI*cl(1-jig.t/jig.d));jig.x=jig.ax*u;jig.y=jig.ay*u;
+  if(jig.big&&sharp&&!jig.hit){jig.hit=1;if(id==='shave')for(const i of[0,1])marks.push({x:loc(view,[ptr.x,ptr.y])[0]+rnd(-9,9),y:loc(view,[ptr.x,ptr.y])[1]+rnd(-7,7),v:view,a:rnd(-.5,.5)});ouch(id==='shave'?'好痛！我在躲的時候不要刮啦！':'哇！我在動的時候不要剪！',7)}
+  if(jig.t<=0)still()}}
+let pat=1,began=false,usedT=0,late=0,lateT=0,grown=0,peek=0,cutT=0; // 耐心、這一步用了多久、生髮水、再問一次
+const limit=()=>{const id=STEPS[step].id;return(LIMIT[id]+(id==='shave'&&G1.beard.length&&G1.body.length?25:0)+(splitOf(id)?12:0))*(S.lv>1?.75:1)};
+function clock(dt,using){
+ if(ptr.down)began=true;if(using)usedT+=dt;cutT+=dt;
+ if(peek>0&&(peek-=dt)<=0)headline();
+ if(!S.lv||!began)return;const o=pat;
+ if(pat>0){pat=Math.max(0,pat-dt/limit());if(o>.25&&pat<=.25)say('我等一下還有事，麻煩快一點喔。',2.2);if(!pat)lateT=0}
+ else if(late<25){const m=LV().late*dt;late+=m;mood=cl(mood-m,0,100);if((lateT-=dt)<=0){lateT=6;ex='ouch';exT=1.2;say(pick(['還要很久嗎…？','我快遲到了啦！','等好久喔…']),2);beep(420,.2,'triangle',.15,330)}if(Math.floor(late)!==Math.floor(late-m))hud()}}
 let pt=-1;
 function tick(dt){
  T+=dt;if(curtain){const o=curtain.t;curtain.t+=dt*1.25;if(o<.5&&curtain.t>=.5)curtain.fn();if(curtain&&curtain.t>=1)curtain=null}
  for(const k of G1.locks)k.heat=Math.max(0,k.heat-dt*.42);
- const using=mode==='work'&&ptr.down&&tool&&!curtain;if(using)work(dt);ptr.px=ptr.x;ptr.py=ptr.y;
+ const using=mode==='work'&&ptr.down&&tool&&!curtain;if(using)work(dt);if(mode==='work'&&!curtain){clock(dt,using);if(S.lv)fidget(dt,using)}ptr.px=ptr.x;ptr.py=ptr.y;
  loop('water',using&&tool==='shower',2600,.16);loop('dry',using&&tool==='dryer',900,.2);loop('spray',using&&(tool==='foam'||tool==='grow'),6000,.07);
  for(const k of G1.locks)hairTick(k,dt,T);if(G1.dirtOn)for(const d of G1.dirt)if(d.L)spot(d);
- if(mode==='work'&&STEPS[step].id==='dye')for(const[i,k]of G1.locks.entries())if(k.last&&!k.hc&&(k.bins.filter(b=>b.dye===k.last&&b.q>=.9).length>(cust.dye[0]!==cust.dye[1]?0:1)||(k.grp==='back'&&i%16<4&&G1.locks[i+1].hc===DYE[k.last][0]))){for(const b of k.bins)tinge(b,k.last,dt*1.1);settle(k)}
- for(const sd of[-1,1]){const B=G1.locks.filter(k=>k.grp==='back'&&k.sd===sd),o=B[4];for(const k of B)if(k!==o&&!seen(k))for(const f of['wet','mess','A','lam','type','burn','bins','hc'])k[f]=o[f]}
- if(mode==='work'&&view==='bath'&&tool==='shower'&&bubbles.length&&bubbles.length<14&&!G1.dirt.some(d=>d.hp>0)&&Math.random()<dt*4)bubbles.pop();
+ if(mode==='work'&&STEPS[step].id==='dye')for(const[i,k]of G1.locks.entries())if(k.last&&!k.hc&&((S.lv?k.bins.some(b=>b.dye===k.last)&&k.bins.every((b,j)=>b.dye===k.last&&b.q>=.9||!openBin(k,j,splitOf('dye'))):k.bins.filter(b=>b.dye===k.last&&b.q>=.9).length>(splitOf('dye')?0:1))||(k.grp==='back'&&k.vis&&i%16<4&&G1.locks[i+1].hc===DYE[k.last][0]))){for(const b of k.bins)tinge(b,k.last,dt*1.1);settle(k)}
+ for(const sd of[-1,1]){const A=G1.locks.filter(k=>k.sd===sd&&k.grp!=='bang'),B=A.filter(k=>k.grp==='back');for(const k of B)k.vis??=seen(k);const o=B.filter(k=>k.vis).pop()||A.reduce((a,k)=>k.grp==='side'&&(!a||Math.abs(tip(k)[0])>Math.abs(tip(a)[0]))?k:a,null);for(const k of B)if(k!==o&&!k.vis)for(const f of['wet','mess','A','lam','type','burn','bins','hc'])k[f]=o[f]}
+ if(mode==='work'&&view==='bath'&&bubbles.length&&bubbles.length<14&&!G1.dirt.some(d=>d.hp>0)&&Math.random()<dt*4)bubbles.pop();
  if(mode==='work'&&(view==='face'||view==='body')&&!ptr.down&&!(view==='face'?G1.beard:G1.body).some(h=>h.on&&cust.rm.includes(h.reg)))for(let i=puffs.length;i--;)if(puffs[i].v===view&&Math.random()<dt*2.5)puffs.splice(i,1);
  for(const q of drops){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(!q.smoke&&!q.air)q.vy+=500*dt}drops=drops.filter(q=>q.l>0);
  for(const q of bits){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.w*dt}bits=bits.filter(q=>q.y<620);
  for(const s of strips)if(s.fly){s.vy+=600*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r=(s.r||0)+4*dt}strips=strips.filter(s=>s.y<900);
  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.4);
  for(const q of confetti){q.y+=q.v*dt;q.r+=q.w*dt}confetti=confetti.filter(q=>q.y<800);
- if(view==='face'&&!told&&!curtain&&G1.body.length&&!G1.beard.some(h=>h.on&&cust.rm.includes(h.reg))){told=true;smile(1.2);say('臉好光滑！按右下角的「手腳」繼續。',5)}
+ if(view==='face'&&!told&&!curtain&&S.lv<2&&G1.body.length&&!G1.beard.some(h=>h.on&&cust.rm.includes(h.reg))){told=true;smile(1.2);say('臉好光滑！按右下角的「手腳」繼續。',5)}
  if(dirtyRun&&!ptr.down&&!curtain&&T-savedAt>1)saveRun();
  if(exT>0&&(exT-=dt)<=0)ex='calm';if(sayT>0&&(sayT-=dt)<=0)$('say').style.display='none';
- if(mode==='work'){const p=Math.round(progress()*100),key=p+'/'+G1.spill.length;if(key!==pt&&$('bar')){pt=key;$('bar').firstChild.style.width=p+'%';$('bar').setAttribute('aria-valuenow',p);const f=p>=96&&!(STEPS[step].id==='dye'&&G1.spill.length);if(p>=96&&!f&&!told){told=true;say('顏色好漂亮！臉上的染劑再用毛巾擦一下。',5)}$('bar').classList.toggle('full',f);$('done').classList.toggle('ready',f);if(f&&!done100){done100=true;smile(1.6);say('這一步好了，按「完成」！',4);beep(988,.2,'triangle',.2)}}}else pt=-1}
+ if(mode==='work'&&$('tools')){
+  const all=ready(),f=S.lv<2&&all,p=S.lv<2?f?100:Math.min(95,Math.round(progress()*100)):0,q=Math.ceil(pat*100);
+  const list=!S.lv&&!f&&!ptr.down&&progress()>=.5?todo():[],here=list.filter(q=>q.v===view).slice(0,6),need=[...new Set(here.map(q=>q.t))].filter(()=>!here.some(q=>q.t===tool)&&!(tool==='wax'&&view==='body')),away=list.length&&!here.length?list[0].v:'',key=[p,q,need,away,f].join('/');
+  if(!all&&done100&&!enough())done100=false;if(all&&S.lv>1)done100=true;
+  if(key!==pt){pt=key;
+   if($('pat')){$('pat').firstChild.style.width=q+'%';$('pat').setAttribute('aria-valuenow',q);$('pat').classList.toggle('low',q<=25)}
+   for(const b of $('tools').children)b.classList.toggle('need',need.includes(b.dataset.t));$('zFace').classList.toggle('need',away==='face');$('zBody').classList.toggle('need',away==='body');
+   if($('bar')){$('bar').firstChild.style.width=p+'%';$('bar').setAttribute('aria-valuenow',p);$('bar').classList.toggle('full',f);$('done').classList.toggle('ready',f);
+    if(!f&&enough()&&!told){told=true;say(STEPS[step].id==='dye'?'顏色好漂亮！臉上的染劑再用毛巾擦一下。':'捲度剛剛好！燒焦的地方再用護髮油救一下。',5)}
+    if(f&&!done100){done100=true;smile(1.6);say('這一步好了，按「完成」！',4);beep(988,.2,'triangle',.2)}}}}else pt=-1}
 let last=0;const frame=t=>{const raw=(t-last)/1000||.016,dt=Math.min(.033,raw);last=t;
  if(raw<.2){slow+=(raw-slow)*.02;if(slow>.03&&sharp>1){sharp=sharp>1.5?1.4:1;slow=.016;size()}} // 跑不順就降低細緻度
  tick(dt);draw();requestAnimationFrame(frame)};

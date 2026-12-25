@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>泡泡理容院</title>
-<meta name="claude:search" content="可愛卡通風的理容院小遊戲。客人上門說出想要的樣子，玩家用滑鼠或手指幫客人洗澡、除毛、剪頭髮、吹頭髮、燙頭髮，做完拿星星和小費，再用小費升級工具。A cute cartoon salon and barber makeover game: wash, shave, cut, blow-dry and perm customers for stars and tips.">
+<meta name="claude:search" content="可愛卡通風的理容院小遊戲。客人上門說出想要的樣子，玩家用滑鼠或手指幫客人洗澡、除毛、剪頭髮、吹頭髮、燙頭髮、染頭髮，做完拿星星和小費，再用小費升級工具。A cute cartoon salon and barber makeover game: wash, shave, cut, blow-dry, perm and dye customers for stars and tips.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 :root{color-scheme:light;--red:#d63a26;--aqua:#56c5c9;--deep:#0b5963;--yel:#ffc93c;--ink:#3a2230;--paper:#fffdf8;--line:#e6d9d2}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--aqua);color:var(--ink);font:16px/1.5 Huninn,"Microsoft JhengHei","PingFang TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overscroll-behavior:none}
+html{position:fixed;inset:0;width:100%;overflow:hidden}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--aqua);color:var(--ink);font:16px/1.5 Huninn,"Microsoft JhengHei","PingFang TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
@@ -22,7 +24,7 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 #coins{font-size:17px;white-space:nowrap}
 #mute{width:44px;height:44px;margin-right:-8px;display:grid;place-items:center;border-radius:12px}
 #mute svg{width:24px;height:24px}
-#steps{grid-column:1/-1;order:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0 0 4px}
+#steps{grid-column:1/-1;order:9;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0 0 4px}
 #steps li{background:#a92a1a;border-radius:9px;text-align:center;font-size:15px;line-height:28px;white-space:nowrap}
 #steps li.on{background:var(--yel);color:var(--ink)}
 #steps li.ok{background:#fff;color:var(--red)}
@@ -34,7 +36,7 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 #zoom[hidden]{display:none}
 #zoom button{min-width:64px;height:44px;padding:0 12px}
 #zoom button[aria-pressed=true]{background:var(--yel)}
-#panel{background:var(--paper);border-top:4px solid var(--ink);padding:10px 14px 12px;overflow-y:auto;max-height:min(58vh,560px)}
+#panel{background:var(--paper);border-top:4px solid var(--ink);padding:10px 14px 12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;max-height:min(58vh,560px)}
 #panel h2{margin:0;font-size:21px;line-height:1.25;font-weight:400;text-wrap:balance}
 #panel p{margin:2px 0 0}
 .sub{font-size:14.5px;color:#6d4f5c;line-height:1.4}
@@ -51,6 +53,11 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 .go.ready{background:var(--deep);border-color:#052f35}
 .order{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:4px}
 .order li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:baseline}
+.dot{display:inline-block;width:.95em;height:.95em;border-radius:50%;border:2px solid var(--ink);vertical-align:-.12em;margin:0 2px}
+#dyes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:0 0 9px;max-width:430px}
+#dyes button{display:grid;justify-items:center;gap:1px;min-height:48px;font-size:13px;line-height:1.2;white-space:nowrap}
+#dyes i{width:100%;max-width:38px;height:28px;border-radius:9px;border:3px solid var(--line)}
+#dyes button[aria-pressed=true] i{border-color:var(--ink);box-shadow:0 0 0 3px var(--yel)}
 .order b{font-weight:400;background:var(--aqua);border-radius:7px;text-align:center;font-size:15px}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0;max-width:380px}
 .shots figure{margin:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;text-align:center;font-size:14.5px}
@@ -70,9 +77,10 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
  header{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto auto auto;padding:8px 22px}
  h1{font-size:30px}
  h1{grid-column:1;grid-row:1}#hearts{grid-column:3}#coins{grid-column:4}#mute{grid-column:5}
- #steps{grid-column:2;grid-row:1;padding:0;max-width:560px;justify-self:center;width:100%}
+ #steps{grid-column:2;grid-row:1;padding:0;max-width:640px;justify-self:center;width:100%}
  #panel{max-height:none;border-top:0;border-left:4px solid var(--ink);padding:36px 22px 22px}
  .act{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:16px}
+ #dyes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}#dyes i{max-width:none;height:38px}#dyes button{font-size:15px}
  #tools{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
  #tools canvas{width:84px;height:84px}
  #tools button{font-size:16px;padding:8px 4px 10px}
@@ -90,7 +98,7 @@ h1{margin:0;font-size:23px;line-height:1.1;font-weight:400;white-space:nowrap}
 <div id="app">
  <header>
   <h1>泡泡理容院</h1>
-  <ol id="steps" aria-label="五個步驟"></ol>
+  <ol id="steps" aria-label="六個步驟"></ol>
   <div id="hearts" role="img" aria-label="客人心情"></div>
   <div id="coins"></div>
   <button id="mute" aria-label="聲音開關"></button>
@@ -125,26 +133,28 @@ const BANG={high:[-56,'眉毛上面'],brow:[-26,'眉毛']},SIDE={ear:[26,'耳朵
 const PERM={straight:'直髮',wave:'大波浪',curl:'小捲捲'},REG={beard:'鬍子',must:'八字鬍',arm:'手毛',leg:'腿毛'};
 const FOLK=[
  {n:'阿凱',job:'工程師，29 歲',m:1,skin:'#f6cda6',hair:'#33303c',eye:'#3a2230',len:190,bang:150,nat:.62,part:-12,wear:'hoodie',col:'#3f6fb5',glass:1,
-  hi:'趕專案一個月沒出門，我自己都聞到味道了。',dirt:'#6f5743',dt:'smudge',dn:'油垢',rm:['beard','must'],keep:[],cut:['brow','ear'],perm:['straight','straight']},
+  hi:'趕專案一個月沒出門，我自己都聞到味道了。',dirt:'#6f5743',dt:'smudge',dn:'油垢',rm:['beard','must'],keep:[],cut:['brow','ear'],perm:['straight','straight'],own:'black',dye:['brown','brown']},
  {n:'小雯',job:'烘焙師，31 歲',m:0,skin:'#fbd9bd',hair:'#7a4527',eye:'#5b3018',len:330,bang:150,nat:.1,part:14,wear:'apron',col:'#f08a5d',
-  hi:'巧克力鍋打翻了，全身都是！週末要去海邊玩。',dirt:'#54290f',dt:'splash',dn:'巧克力',rm:['leg'],keep:[],cut:['brow','shoulder'],perm:['wave','wave']},
+  hi:'巧克力鍋打翻了，全身都是！週末要去海邊玩。',dirt:'#54290f',dt:'splash',dn:'巧克力',rm:['leg'],keep:[],cut:['brow','shoulder'],perm:['wave','wave'],own:'brown',dye:['pink','pink']},
  {n:'大熊',job:'登山嚮導，38 歲',m:1,skin:'#dba274',hair:'#5a3a24',eye:'#3a2230',len:240,bang:140,nat:.2,part:0,wear:'vest',col:'#d8702a',
-  hi:'剛從山上下來，走了十二天。八字鬍是我的招牌！',dirt:'#8f7442',dt:'splash',dn:'泥巴',rm:['beard','arm','leg'],keep:['must'],cut:['high','ear'],perm:['straight','curl']},
+  hi:'剛從山上下來，走了十二天。八字鬍是我的招牌！',dirt:'#8f7442',dt:'splash',dn:'泥巴',rm:['beard','arm','leg'],keep:['must'],cut:['high','ear'],perm:['straight','curl'],own:'brown',dye:['gold','gold']},
  {n:'莉莉',job:'樂團主唱，27 歲',m:0,skin:'#f3c6a0',hair:'#e4557f',eye:'#7a2748',len:300,bang:155,nat:.15,part:-22,wear:'jacket',col:'#2f2b3a',
-  hi:'昨晚在音樂祭又唱又跳，滿身都是泥巴和亮粉！',dirt:'#5a4358',dt:'smear',dn:'泥巴和亮粉',glit:1,rm:['arm','leg'],keep:[],cut:['high','chin'],perm:['curl','curl']},
+  hi:'昨晚在音樂祭又唱又跳，滿身都是泥巴和亮粉！',dirt:'#5a4358',dt:'smear',dn:'泥巴和亮粉',glit:1,rm:['arm','leg'],keep:[],cut:['high','chin'],perm:['curl','curl'],own:'pink',dye:['violet','blue']},
  {n:'陳姐',job:'公司主管，46 歲',m:0,skin:'#f0c9a4',hair:'#46323f',eye:'#3a2230',len:290,bang:145,nat:.45,part:20,wear:'suit',col:'#1d5c70',old:1,
-  hi:'搬了一早上的舊檔案，滿身灰。下午還要開大會！',dirt:'#6d6460',dt:'smudge',dn:'灰塵',rm:['leg'],keep:[],cut:['brow','chin'],perm:['straight','wave']},
+  hi:'搬了一早上的舊檔案，滿身灰。下午還要開大會！',dirt:'#6d6460',dt:'smudge',dn:'灰塵',rm:['leg'],keep:[],cut:['brow','chin'],perm:['straight','wave'],own:'black',dye:['wine','wine']},
  {n:'福伯',job:'退休船長，68 歲',m:1,skin:'#e3ac80',hair:'#c9ccd2',eye:'#3a2230',len:210,bang:120,nat:.2,part:0,wear:'hawaii',col:'#1f9e8f',old:2,
-  hi:'剛修完船，全身機油。晚上有迪斯可舞會，給我捲一點！',dirt:'#35323a',dt:'smear',dn:'機油',rm:['beard','leg'],keep:['must'],cut:['high','chin'],perm:['curl','curl']}
+  hi:'剛修完船，全身機油。晚上有迪斯可舞會，給我捲一點！',dirt:'#35323a',dt:'smear',dn:'機油',rm:['beard','leg'],keep:['must'],cut:['high','chin'],perm:['curl','curl'],own:'silver',dye:['blue','blue']}
 ];
 const STEPS=[
  {id:'wash',n:'洗澡',tools:['shampoo','sponge','shower'],hint:'頭髮用洗髮精、身體用沐浴球搓掉污漬，最後用蓮蓬頭沖乾淨。'},
  {id:'shave',n:'除毛',tools:['foam','razor','wax'],hint:'先噴泡泡再刮，才不會刮傷。蜜蠟貼在手腳上，按住往外拉。'},
  {id:'cut',n:'剪髮',tools:['scissors','grow'],hint:'沿著虛線橫著剪。剪太短的話，噴生髮水會長回來。'},
  {id:'blow',n:'吹髮',tools:['dryer','comb'],hint:'吹乾之後用梳子梳順。同一個地方吹太久，客人會覺得燙。'},
- {id:'perm',n:'燙髮',tools:['flat','wand','roller','oil'],hint:'在頭髮上來回移動，停太久會燙焦。燙焦了用護髮油救回來。'}
+ {id:'perm',n:'燙髮',tools:['flat','wand','roller','oil'],hint:'在頭髮上來回移動，停太久會燙焦。燙焦了用護髮油救回來。'},
+ {id:'dye',n:'染髮',tools:['tint','towel'],hint:'先選顏色，再用染髮刷刷滿頭髮。刷錯顏色可以蓋過去，沾到臉用毛巾擦。'}
 ];
-const TOOL={shampoo:'洗髮精',sponge:'沐浴球',shower:'蓮蓬頭',foam:'刮鬍泡',razor:'除毛刀',wax:'蜜蠟',scissors:'剪刀',grow:'生髮水',dryer:'吹風機',comb:'梳子',flat:'離子夾',wand:'電棒',roller:'髮捲',oil:'護髮油'};
+const TOOL={shampoo:'洗髮精',sponge:'沐浴球',shower:'蓮蓬頭',foam:'刮鬍泡',razor:'除毛刀',wax:'蜜蠟',scissors:'剪刀',grow:'生髮水',dryer:'吹風機',comb:'梳子',flat:'離子夾',wand:'電棒',roller:'髮捲',oil:'護髮油',tint:'染髮刷',towel:'毛巾'};
+const DYE={black:['#33303c','黑'],brown:['#94572f','栗棕'],gold:['#e6ae43','金'],wine:['#a5283f','酒紅'],pink:['#ee6f9b','粉紅'],violet:['#7f54c0','紫'],blue:['#2f74d6','藍'],silver:['#c9ccd2','銀灰']};let dyeC=null;
 const PTYPE={flat:['straight',0,60],wand:['wave',.85,128],roller:['curl',1.5,46]};
 const SHOP=[['sponge','超大沐浴球','洗澡搓得更快',120],['razor','寬版除毛刀','一次刮掉更多',160],['dryer','強風吹風機','頭髮乾得更快',200],['iron','快熱電棒組','燙髮更快定型',240]];
 
@@ -196,13 +206,18 @@ const tip=k=>k.pts.length?k.pts[k.pts.length-1]:[0,0];
 const inFace=(x,y)=>(x/97)**2+((y+6)/106)**2<1;
 const seen=k=>k.grp!=='back'||k.pts.some(p=>!inFace(p[0],p[1]));
 const near=(k,x,y,r)=>{for(const p of k.pts){if(k.grp==='back'&&inFace(p[0],p[1]))continue;if((p[0]-x)**2+(p[1]-y)**2<r*r)return true}return false};
-const CAP=new Path2D('M-107 2C-122 -179 122 -179 107 2L96 -4C90 -62 52 -84 0 -84C-52 -84 -90 -62 -96 -4Z');
+const CAP=new Path2D('M-107 2C-122 -179 122 -179 107 2L96 -4C92 -50 56 -71 0 -71C-56 -71 -92 -50 -96 -4Z');
+const binCol=b=>b.dye?mc(b.from,DYE[b.dye][0],b.q):b.from,lockCol=(k,c)=>k.hc||(k.bins?binCol(k.bins[2]):c.hair);
+const mixCol=(ls,c)=>{if(!ls.some(k=>k.bins))return c.hair;const v=ls.map(k=>rgb(lockCol(k,c)));return'#'+[0,1,2].map(i=>Math.round(avg(v.map(q=>q[i]))).toString(16).padStart(2,'0')).join('')};
+const settle=k=>{const b=k.bins,d=b[0].dye;k.hc=d&&b.every(q=>q.dye===d&&q.q>=1)?DYE[d][0]:null};
+const tinge=(b,d,a)=>{if(b.dye!==d){b.from=binCol(b);b.dye=d;b.q=0}b.q=Math.min(1,b.q+a)};
 function paintLocks(c,ls,cap){
- const gh=grime('hair'),H=mc(c.hair,c.dirt,gh*.3);g.lineJoin='round';g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=9;
+ const gh=grime('hair'),H0=mc(mixCol(cap?ls.filter(k=>k.grp==='bang'):[],c),c.dirt,gh*.3);g.lineJoin='round';g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=9;
  if(cap)g.stroke(CAP);for(const k of ls)g.stroke(k.path);
- const w=avg(ls.map(k=>k.wet));if(cap){g.fillStyle=mc(H,'#1d1220',.1+w*.22);g.fill(CAP)}
+ const w=avg(ls.map(k=>k.wet));if(cap){g.fillStyle=mc(H0,'#1d1220',.1+w*.22);g.fill(CAP)}
  for(const k of ls){
-  g.fillStyle=mc(mc(H,k.sh>0?'#ffffff':'#1d1220',Math.abs(k.sh)*.07+(k.grp==='back'?.0:0)),'#1d1220',(k.grp==='back'?.16:0)+k.wet*.24+k.burn*.3);g.fill(k.path);
+  const H=mc(lockCol(k,c),c.dirt,gh*.3),tone=h=>mc(mc(h,k.sh>0?'#ffffff':'#1d1220',Math.abs(k.sh)*.07),'#1d1220',(k.grp==='back'?.16:0)+k.wet*.24+k.burn*.3);g.fillStyle=tone(H);g.fill(k.path);
+  if(k.bins&&!k.hc){const n=k.pts.length-1;k.bins.forEach((b,i)=>{const f=Math.floor(i*n/6),t=Math.min(n,Math.floor((i+1)*n/6));if(t<=f)return;const e=(j,m)=>{const p=k.pts[j];return[p[0]-Math.sin(p[2])*p[4]*m,p[1]+Math.cos(p[2])*p[4]*m]};g.beginPath();for(let j=f;j<=t;j++)g[j>f?'lineTo':'moveTo'](...e(j,1));for(let j=t;j>=f;j--)g.lineTo(...e(j,-1));g.closePath();g.fillStyle=g.strokeStyle=tone(binCol(b));g.lineWidth=.8;g.fill();g.stroke()})}
   for(const o of[-.42,.4]){g.beginPath();k.pts.forEach((p,i)=>{const d=o*k.w*.8,x=p[0]-Math.sin(p[2])*d,y=p[1]+Math.cos(p[2])*d;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=mc(H,'#1d1220',.42);g.globalAlpha=.42;g.lineWidth=2.4;g.stroke()}
   g.globalAlpha=1;
   if(k.grp!=='back'){const sh=(k.wet>.4?.65:(1-k.mess)*.75)*(1-gh);if(sh>.05){g.beginPath();let o=0;for(const p of k.pts)if(p[1]>-98&&p[1]<-66){o?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);o=1}g.globalAlpha=sh;g.strokeStyle=mc(H,'#ffffff',.5);g.lineWidth=5;g.stroke();g.globalAlpha=1}}
@@ -260,6 +275,7 @@ function head(c,ex,look){
  g.save();g.clip(f);P(k=>{k.moveTo(110,-60);k.bezierCurveTo(88,40,60,92,-10,112);k.lineTo(110,120)},mc(c.skin,'#c4603f',.13),0);
  g.translate(0,10);g.fillStyle=sh;g.globalAlpha=.55;if(!G1.turban)for(const k of G1.locks)if(k.grp==='bang')g.fill(k.path);g.globalAlpha=1;g.restore();g.lineWidth=5;g.strokeStyle=OUT;g.stroke(f);
  P(el(-60,44,17,10),mc(c.skin,'#ff5a4a',.33),0);P(el(60,44,17,10),mc(c.skin,'#ff5a4a',.33),0);
+ if(G1.spill.length){g.save();g.clip(f);for(const d of G1.spill)stain(d,{dirt:d.c,dt:'smear'});g.restore();g.lineWidth=5;g.strokeStyle=OUT;g.stroke(f)}
  const gr=grime('skin');if(gr>0){g.save();g.clip(f);g.globalAlpha=.16*gr;g.fillStyle=c.dirt;g.fillRect(-120,-130,240,250);g.globalAlpha=1;skinStains(c,-200,112);g.restore();g.lineWidth=5;g.strokeStyle=OUT;g.stroke(f)}
  g.lineCap='round';const bl=ex==='calm'&&(T%3.7<.13),lx=cl(look[0],-1,1)*4,ly=cl(look[1],-1,1)*3;
  for(const s of[-1,1]){const x=s*41;
@@ -284,7 +300,7 @@ function turban(){P(k=>{k.moveTo(-108,6);k.bezierCurveTo(-140,-90,-86,-168,-14,-
 function bust(c,kind){
  const w=kind==='wear'?(c.m?160:140):c.m?176:164,sh=mc(c.skin,'#b5503c',.3),bare=kind==='wear'&&(c.wear==='apron'||c.wear==='hawaii'),torso=k=>{k.moveTo(-37,128);k.bezierCurveTo(-58,164,-w+26,154,-w,218);k.lineTo(-w-16,460);k.lineTo(w+16,460);k.lineTo(w,218);k.bezierCurveTo(w-26,154,58,164,37,128);if(!bare)k.closePath()};
  // 脖子後面的頭髮
- if(!G1.turban){const L=G1.locks.filter(k=>k.grp==='back'),e=cl(avg(L.map(k=>tip(k)[1])),10,176);if(e>60)P(rr(-66,20,132,e-20,16),mc(c.hair,'#1d1220',.4),5)}
+ if(!G1.turban){const L=G1.locks.filter(k=>k.grp==='back'),e=cl(avg(L.map(k=>tip(k)[1])),10,176);if(e>60)P(rr(-66,20,132,e-20,16),mc(mixCol(L,c),'#1d1220',.4),5)}
  P(rr(-37,70,74,96,14),c.skin,5);P(k=>{k.moveTo(-34,92);k.quadraticCurveTo(0,134,34,92);k.lineTo(34,118);k.quadraticCurveTo(0,146,-34,118)},sh,0);
  const dirty=()=>{const q=grime('skin');if(!q)return;g.save();g.beginPath();torso(g);g.rect(-34,96,68,32.3);g.clip();if(kind==='bath'){g.globalAlpha=.16*q;g.fillStyle=c.dirt;g.fillRect(-220,90,440,380);g.globalAlpha=1}skinStains(c,112,400);g.restore()};
  if(kind==='bath'){P(torso,c.skin,0);dirty();for(const s of[-1,1])P(k=>{k.moveTo(s*37,122);k.lineTo(s*37,128);k.bezierCurveTo(s*58,164,s*(w-26),154,s*w,218);k.lineTo(s*(w+16),460)},0,5);P(k=>{k.moveTo(-38,170);k.quadraticCurveTo(-60,176,-78,172);k.moveTo(38,170);k.quadraticCurveTo(60,176,78,172)},0,3.5,sh);
@@ -381,10 +397,12 @@ const DRAW={
  roller(){P(rr(-26,-15,52,30,11),'#ff8fb0',5);for(let i=0;i<4;i++)P(ln(-15+i*10,-13,-15+i*10,13),0,3,'#d8587f');P(el(-26,0,6,14),'#ffb9cd',4);P(k=>{k.moveTo(26,0);k.lineTo(58,-26);k.lineTo(66,-40)},0,6)},
  oil(){g.rotate(.45);P(rr(4,-74,38,48,10),'#f2a21c',5);P(rr(10,-60,26,22,5),'#fff3d6',0);P(rr(14,-28,18,12,3),OUT,3);P(k=>{k.moveTo(18,-16);k.lineTo(28,-16);k.lineTo(23,0);k.closePath()},'#e8eef0',4)}
 };
-const ICO={sponge:[-9,7,1.1],shampoo:[-34,36,.9],shower:[-14,42,.88],foam:[-22,40,.88],razor:[-13,32,1],wax:[0,0,1.25],scissors:[-17,0,.98],grow:[-28,42,.88],dryer:[-36,-10,.95],comb:[-18,3,.82],flat:[-31,0,.76],wand:[-24,0,.8],roller:[-17,12,.95],oil:[-32,30,.95]};
+DRAW.tint=()=>{const c=dyeC?DYE[dyeC][0]:'#fffdf8';P(ln(8,-10,52,-66),0,18);P(ln(8,-10,52,-66),0,9,'#0b5963');g.save();g.rotate(-.66);P(rr(-22,-22,44,15,5),'#0b5963',4.5);P(k=>{k.moveTo(-20,-8);k.lineTo(20,-8);k.lineTo(17,12);k.quadraticCurveTo(0,20,-17,12);k.closePath()},c,4.5);for(const x of[-9,0,9])P(ln(x,-3,x*.9,11),0,2.4,mc(c,'#1d1220',.3));g.restore()};
+DRAW.towel=()=>{P(k=>{k.moveTo(-30,-16);k.quadraticCurveTo(-4,-28,30,-18);k.quadraticCurveTo(36,4,28,24);k.quadraticCurveTo(0,16,-28,25);k.quadraticCurveTo(-37,4,-30,-16)},'#fffdf8',5);P(k=>{k.moveTo(-32,12);k.quadraticCurveTo(0,3,32,11)},0,5.5,'#d63a26');P(k=>{k.moveTo(-16,-14);k.quadraticCurveTo(2,-20,16,-12)},0,3,'#e7d6c8')};
+const ICO={tint:[-14,24,.92],towel:[0,0,1.15],sponge:[-9,7,1.1],shampoo:[-34,36,.9],shower:[-14,42,.88],foam:[-22,40,.88],razor:[-13,32,1],wax:[0,0,1.25],scissors:[-17,0,.98],grow:[-28,42,.88],dryer:[-36,-10,.95],comb:[-18,3,.82],flat:[-31,0,.76],wand:[-24,0,.8],roller:[-17,12,.95],oil:[-32,30,.95]};
 
 /* ───────── 遊戲狀態 ───────── */
-let G1={locks:[],beard:[],body:[],dirt:[]},T=0,mode='intro',step=0,view='portrait',tool='',mood=100,ex='calm',exT=0,sayT=0,scores=[],cust,before,warned=false,done100=false;
+let G1={locks:[],beard:[],body:[],dirt:[],spill:[]},T=0,mode='intro',step=0,view='portrait',tool='',mood=100,ex='calm',exT=0,sayT=0,scores=[],cust,before,warned=false,done100=false;
 let bubbles=[],drops=[],bits=[],puffs=[],strips=[],marks=[],peak=1,confetti=[],pops=[],curtain=null,held=null;
 const ptr={x:280,y:400,px:280,py:400,down:false,on:false,touch:false};
 const goal=()=>{const o=order(cust);return o[step]};
@@ -392,35 +410,40 @@ function order(c){
  const list=a=>a.map(k=>REG[k]).join('、');
  const rm=c.rm.includes('beard')&&c.rm.includes('must')?['beard',...c.rm.filter(k=>k!=='beard'&&k!=='must')]:c.rm;
  const[p,q]=c.perm;
- return[`把${c.dn}洗乾淨，泡泡也要沖掉`,`${list(rm)}清乾淨${c.keep.length?`，${list(c.keep)}要留著`:''}`,`瀏海剪到${BANG[c.cut[0]][1]}，兩邊剪到${SIDE[c.cut[1]][1]}`,'頭髮吹乾，再梳順',p===q?`整頭燙成${PERM[p]}`:`瀏海燙${PERM[p]}，兩邊燙${PERM[q]}`]}
+ const[u,v]=c.dye,dot=k=>`<i class="dot" style="background:${DYE[k][0]}"></i>${DYE[k][1]}色`;
+ return[`把${c.dn}洗乾淨，泡泡也要沖掉`,`${list(rm)}清乾淨${c.keep.length?`，${list(c.keep)}要留著`:''}`,`瀏海剪到${BANG[c.cut[0]][1]}，兩邊剪到${SIDE[c.cut[1]][1]}`,'頭髮吹乾，再梳順',p===q?`整頭燙成${PERM[p]}`:`瀏海燙${PERM[p]}，兩邊燙${PERM[q]}`,u===v?`整頭染成${dot(u)}`:`瀏海染${dot(u)}，兩邊染${dot(v)}`]}
 function newCustomer(){
  const b=FOLK[S.n%FOLK.length];cust={...b};
- if(S.n>=FOLK.length){cust.cut=[pick(['high','brow']),pick(['ear','chin','shoulder'])];cust.perm=[pick(['straight','wave','curl']),pick(['straight','wave','curl'])];if(cust.m){const k=Math.random()<.5;cust.rm=[...b.rm.filter(r=>r!=='must'),...(k?[]:['must'])];cust.keep=k?['must']:[]}else cust.rm=pick([['arm'],['leg'],['arm','leg']]);cust.hi=pick(['我又來了！這次想換個樣子。','上次大家都說好看，今天再麻煩你。','最近好忙，全身都黏黏的。']);
+ if(S.n>=FOLK.length){cust.cut=[pick(['high','brow']),pick(['ear','chin','shoulder'])];cust.perm=[pick(['straight','wave','curl']),pick(['straight','wave','curl'])];if(cust.m){const k=Math.random()<.5;cust.rm=[...b.rm.filter(r=>r!=='must'),...(k?[]:['must'])];cust.keep=k?['must']:[]}else cust.rm=pick([['arm'],['leg'],['arm','leg']]);{const o=Object.keys(DYE).filter(k=>k!==b.own),u=pick(o);cust.dye=[u,Math.random()<.35?pick(o):u]}cust.hi=pick(['我又來了！這次想換個樣子。','上次大家都說好看，今天再麻煩你。','最近好忙，全身都黏黏的。']);
   cust.nat=cust.perm.includes('straight')?.6:.15}
- const hair=mkLocks(cust);G1={locks:hair,beard:mkBeard(cust),body:mkBody(cust),dirt:mkDirt(cust,hair),dirtOn:true,turban:false};
+ const hair=mkLocks(cust);G1={locks:hair,beard:mkBeard(cust),body:mkBody(cust),dirt:mkDirt(cust,hair),dirtOn:true,turban:false,spill:[]};
  G1.locks.forEach(shape);G1.dirt.forEach(d=>d.L&&spot(d));bubbles=[];strips=[];marks=[];drops=[];bits=[];puffs=[];confetti=[];scores=[];mood=100;step=0;mode='intro';view='portrait';tool='';ex='calm';
- before=photo();hud();panel();say(cust.hi,1e9)}
+ before=photo();dropRun();hud();panel();say(cust.hi,1e9)}
 function photo(){const c=document.createElement('canvas');c.width=300;c.height=330;const o=g,vb=[-40,-40,620,640];g=c.getContext('2d');g.scale(.62,.62);g.translate(-38,-46);wall(vb);grid(vb);mirror();at('portrait',()=>person(cust,'wear',mode==='result'?ex:'calm',[0,0]));g=o;return c}
 function startStep(i){
  step=i;mode='work';warned=done100=told=false;const id=STEPS[i].id;tool=STEPS[i].tools[0];strips=[];puffs=[];
  if(id==='wash'){view='bath';peak=1;G1.locks.forEach(k=>k.mess=Math.min(k.mess,.35))}
  if(id==='shave'){G1.turban=true;G1.dirtOn=false;bubbles=[];view=G1.beard.length?'face':'body';G1.locks.forEach(k=>{k.wet=1;k.mess=.12})}
  if(id==='cut'){G1.turban=false;view='hair';bubbles=[];marks=[];G1.locks.forEach(k=>{k.wet=1;k.mess=.12})}
- if(id==='blow'||id==='perm')view='hair';
+ if(id==='blow'||id==='perm'||id==='dye')view='hair';
+ if(id==='dye'){dyeC=null;G1.locks.forEach(k=>{k.wet=0;k.heat=0;k.bins=Array.from({length:6},()=>({from:cust.hair,dye:null,q:0}));k.hc=null})}
  if(id==='perm')G1.locks.forEach(k=>{k.wet=0;k.heat=0});
- hud();panel();say(['水溫剛剛好！','毛毛的地方就拜託你了。','別剪到我的耳朵喔。','好舒服的風～','要燙得漂漂亮亮的！'][i],3)}
+ dirtyRun=true;hud();panel();say(['水溫剛剛好！','毛毛的地方就拜託你了。','別剪到我的耳朵喔。','好舒服的風～','要燙得漂漂亮亮的！','好期待新顏色！'][i],3)}
 const sideT=()=>SIDE[cust.cut[1]][0],bangT=()=>BANG[cust.cut[0]][0];
 const cutScore=k=>{const b=k.grp==='bang',d=Math.abs(tip(k)[1]-(b?bangT():sideT()));return cl(1-(d-(b?15:19))/55)};
 const permScore=k=>{const t=cust.perm[k.grp==='bang'?0:1];if(t==='straight')return cl(1.12-k.A/.45);return k.type===t?cl(k.A/(t==='wave'?.85:1.5)*1.04):0};
+const dyeScore=k=>{const t=cust.dye[k.grp==='bang'?0:1];return k.bins?avg(k.bins.map(b=>b.dye===t?b.q:0)):0};
 function progress(){
  const L=G1.locks,id=STEPS[step].id;
  if(id==='wash'){const c=1-avg(G1.dirt.map(d=>Math.max(0,d.hp)));return c*.75+(c>.97?.25*(1-bubbles.length/Math.max(12,peak)):0)}
  if(id==='shave'){const a=[...G1.beard,...G1.body].filter(h=>cust.rm.includes(h.reg));return a.length?a.filter(h=>!h.on).length/a.length:1}
  if(id==='cut')return avg(L.map(cutScore));
  if(id==='blow'){const d=1-avg(L.map(k=>k.wet));return d*.6+.4*d*(1-avg(L.map(k=>k.mess)))}
+ if(id==='dye')return avg(L.map(dyeScore));
  return avg(L.map(permScore))}
 function score(){let p=progress()*100;const id=STEPS[step].id;
  if(id==='shave'){const k=[...G1.beard,...G1.body].filter(h=>cust.keep.includes(h.reg));if(k.length)p-=k.filter(h=>!h.on).length/k.length*60;p-=Math.min(15,marks.length*1.5)}
+ if(id==='dye'){p=p>=96.5?100:p;p-=Math.min(20,G1.spill.length*4)}
  if(id==='perm')p-=avg(G1.locks.map(k=>k.burn))*50;
  return Math.round(cl(p>=96.5?100:p,0,100))}
 function finish(){
@@ -431,7 +454,7 @@ function finish(){
 function swap(fn){tool='';ptr.down=false;if(calm){fn();return}curtain={t:0,fn}}
 let tipN=0,stars=0;
 function result(){
- mode='result';view='portrait';G1.locks.forEach(k=>{k.wet=0});const s=avg(scores)*.88+mood*.12;stars=s>=95?5:s>=82?4:s>=65?3:s>=45?2:1;tipN=Math.round(s*.8+stars*12);S.coins+=tipN;S.n++;save();
+ mode='result';view='portrait';G1.locks.forEach(k=>{k.wet=0});const s=avg(scores)*.88+mood*.12;stars=s>=95?5:s>=82?4:s>=65?3:s>=45?2:1;tipN=Math.round(s*.8+stars*12);S.coins+=tipN;S.n++;save();dirtyRun=true;
  ex=stars>2?'happy':'ouch';exT=1e9;hud();if(!calm&&stars>2)for(let i=0;i<90;i++)confetti.push({x:rnd(-60,620),y:rnd(-420,-10),v:rnd(110,230),r:rnd(TAU),w:rnd(-4,4),c:pick(['#d63a26','#ffc93c','#fffdf8','#0b5963','#ff8f9f'])});
  say(['嗚…我想戴帽子回家。','嗯…下次再麻煩你加油。','不錯喔，清爽多了！','好好看！我要跟朋友推薦這裡。','太完美了！這真的是我嗎？'][stars-1],1e9);if(stars>2)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',.25),i*130));panel()}
 const say=(t,d=2)=>{$('say').textContent=t;$('say').style.display='';sayT=d};
@@ -448,14 +471,15 @@ function hud(){
  $('mute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>${S.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
  $('zoom').hidden=!(mode==='work'&&STEPS[step].id==='shave'&&G1.beard.length&&G1.body.length);
  $('zFace').setAttribute('aria-pressed',view==='face');$('zBody').setAttribute('aria-pressed',view==='body')}
+function swatches(){const b=$('dyes');if(!b)return;b.innerHTML=Object.entries(DYE).map(([k,[c,n]])=>`<button data-c="${k}" aria-label="${n}色" aria-pressed="${k===dyeC}"><i style="background:${c}"></i>${n}</button>`).join('');for(const e of b.children)e.onclick=()=>{au();dyeC=e.dataset.c;for(const q of b.children)q.setAttribute('aria-pressed',q===e);choose('tint');icons()}}
 function icons(){for(const c of $('panel').querySelectorAll('#tools canvas')){const o=g,k=c.parentNode.dataset.t,[x,y,s]=ICO[k];g=c.getContext('2d');g.clearRect(0,0,168,168);g.save();g.scale(1.680,1.680);g.translate(50,50);g.scale(s,s);g.translate(x,y);g.lineCap=g.lineJoin='round';DRAW[k](false);g.restore();g=o}}
 function panel(){
  const p=$('panel');
  if(mode==='intro'){p.innerHTML=`<h2>${cust.n}</h2><p class="sub">${cust.job}・第 ${S.n+1} 位客人</p><ul class="order">${order(cust).map((t,i)=>`<li><b>${STEPS[i].n}</b><span>${t}</span></li>`).join('')}</ul><button class="go full" id="start">開始服務</button>`;
   $('start').onclick=()=>{au();beep(700,.1,'triangle');swap(()=>startStep(0))}}
  else if(mode==='work'){const s={...STEPS[step]};if(s.id==='shave'){if(!G1.body.length){s.tools=['foam','razor'];s.hint='先噴泡泡再刮，才不會刮傷。'}else if(G1.beard.length)s.hint='先噴泡泡再刮。臉和手腳用畫面右下角切換，蜜蠟只能用在手腳。'}
-  p.innerHTML=`<h2>${goal()}</h2><p class="sub">${s.hint}</p><div class="bar" id="bar" role="progressbar" aria-label="這一步的進度"><i></i></div><div class="act${s.tools.length>3?' four':''}"><div id="tools">${s.tools.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}"><canvas width="168" height="168"></canvas>${TOOL[t]}</button>`).join('')}</div><button class="go" id="done">完成</button></div>`;
-  $('done').onclick=()=>{au();finish()};for(const b of $('tools').children)b.onclick=()=>{au();choose(b.dataset.t)};icons()}
+  p.innerHTML=`<h2>${goal()}</h2><p class="sub">${s.hint}</p><div class="bar" id="bar" role="progressbar" aria-label="這一步的進度"><i></i></div>${s.id==='dye'?'<div id="dyes" role="group" aria-label="染髮顏色"></div>':''}<div class="act${s.tools.length>3?' four':''}"><div id="tools">${s.tools.map(t=>`<button data-t="${t}" aria-pressed="${t===tool}"><canvas width="168" height="168"></canvas>${TOOL[t]}</button>`).join('')}</div><button class="go" id="done">完成</button></div>`;
+  $('done').onclick=()=>{au();finish()};for(const b of $('tools').children)b.onclick=()=>{au();choose(b.dataset.t)};icons();swatches()}
  else{const lo=scores.indexOf(Math.min(...scores)),c=scores[lo]>=90?'每一步都做得很好。':`${STEPS[lo].n}可以再仔細一點。`;
   p.innerHTML=`<h2>${cust.n}給你 ${tipN} 元小費</h2><div class="stars" role="img" aria-label="${stars} 顆星">${[1,2,3,4,5].map(i=>STAR(i<=stars)).join('')}</div><p class="sub">${c}</p><div class="shots"><figure id="f1"></figure><figure id="f2"></figure></div>${STEPS.map((s,i)=>`<div class="sc"><span>${s.n}</span><div class="bar${scores[i]>=90?' full':''}"><i style="width:${scores[i]}%"></i></div><span>${scores[i]}</span></div>`).join('')}<h2 style="margin-top:12px">用小費升級工具</h2><div class="shop">${SHOP.map(([k,n,d,c])=>`<div><span>${n}<br><span class="sub">${d}</span></span><button data-k="${k}" ${has(k)||S.coins<c?'disabled':''}>${has(k)?'已經有了':c+' 元'}</button></div>`).join('')}</div><button class="go full" id="next">下一位客人</button>`;
   $('f1').append(before,'之前');$('f2').append(photo(),'之後');
@@ -466,8 +490,28 @@ function choose(t){tool=t;for(const b of $('tools').children)b.setAttribute('ari
 $('mute').onclick=()=>{S.mute=!S.mute;save();if(!S.mute)au();for(const k in loops)loop(k,false);hud()};
 const turn=v=>{view=v;ex='calm';$('say').style.display='none';sayT=0;held=null;hud()};
 $('zFace').onclick=()=>turn('face');$('zBody').onclick=()=>turn('body');
-document.addEventListener('visibilitychange',()=>{if(document.hidden){ptr.down=false;held=null;for(const k in loops)loop(k,false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveRun();ptr.down=false;held=null;for(const k in loops)loop(k,false)}});
 addEventListener('keydown',e=>{if(mode==='work'&&/^[1-4]$/.test(e.key)){const t=STEPS[step].tools[e.key-1];if(t)choose(t)}});
+
+/* ───────── 記住做到哪裡：重新整理或關掉再開，接著玩 ───────── */
+const RUN='bubble-salon-run',PIC='bubble-salon-before';let dirtyRun=false,savedAt=0;
+function saveRun(){
+ if(mode==='intro'||curtain)return;dirtyRun=false;savedAt=T;
+ try{const L=G1.locks,o={v:1,n:S.n,mode,step,view,tool,mood,scores,cust,peak,dyeC,tipN,stars,marks,bubbles,puffs,strips:strips.filter(q=>!q.fly),beard:G1.beard,body:G1.body,spill:G1.spill,dirtOn:G1.dirtOn,turban:G1.turban,
+  locks:L.map(({pts,path,...k})=>k),dirt:G1.dirt.map(d=>d.L?{...d,L:d.L.map(k=>L.indexOf(k))}:d)};
+  localStorage.setItem(RUN,JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*1e4)/1e4:v))}catch{}}
+const dropRun=()=>{try{localStorage.removeItem(RUN);localStorage.setItem(PIC,before.toDataURL('image/jpeg',.85))}catch{}};
+function loadRun(){
+ try{const o=JSON.parse(localStorage.getItem(RUN)),img=localStorage.getItem(PIC);
+  if(!o||o.v!==1||o.n!==S.n||!STEPS[o.step]||!VIEW[o.view]||!['work','result'].includes(o.mode)||o.locks.length!==32)return false;
+  const L=o.locks.map(k=>({...k,pts:[]}));L.forEach(shape);
+  cust=o.cust;G1={locks:L,beard:o.beard,body:o.body,spill:o.spill,dirtOn:o.dirtOn,turban:o.turban,dirt:o.dirt.map(d=>d.L?{...d,L:d.L.map(i=>L[i])}:d)};
+  ({mode,step,view,tool,mood,scores,peak,dyeC,tipN,stars,marks,bubbles,puffs,strips}=o);
+  before=document.createElement('canvas');before.width=300;before.height=330;if(img?.startsWith('data:image/jpeg')){const i=new Image(),b=before;i.onload=()=>b.getContext('2d').drawImage(i,0,0);i.src=img}
+  if(mode==='work'&&!STEPS[step].tools.includes(tool))tool=STEPS[step].tools[0];
+  if(mode==='result'){ex=stars>2?'happy':'calm';exT=1e9}
+  hud();panel();say(mode==='work'?'歡迎回來，我們接著做吧！':'今天謝謝你！',3);return true}catch{return false}}
+addEventListener('pagehide',saveRun);
 
 /* ───────── 使用工具 ───────── */
 const cross=(ax,ay,bx,by,cx,cy,dx,dy)=>{const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(Math.abs(d)<1e-6)return-1;const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d,u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
@@ -511,8 +555,16 @@ function local(x,y,qx,qy,mv,v,dt){
    else{if(k.type!==ty){k.A-=dt*3;if(k.A<=.08){k.type=ty;k.lam=la;k.A=.08}}else k.A=Math.min(ta,k.A+dt*ta*sp)}
    if(k.heat>2.6){k.burn=cl(k.burn+dt*.8);if(Math.random()<.2)drops.push({x:x+rnd(-12,12),y,vx:rnd(-14,14),vy:rnd(-90,-50),l:.8,v:view,smoke:1});if(k.burn>.25)ouch('有燒焦味！快移開！',6)}}
   if(n&&Math.random()<.12)drops.push({x:x+rnd(-16,16),y,vx:rnd(-8,8),vy:rnd(-60,-30),l:.6,v:view,smoke:1,w:1});if(n&&Math.random()<.05)hiss(.12,6500,.04)}
+ if(tool==='tint'){
+  if(!dyeC){if(T-lastTip>2.5){lastTip=T;say('先選一個顏色吧！',2)}return}
+  const two=cust.dye[0]!==cust.dye[1],front=Math.abs(x)<96&&y<20,amt=mv/75+dt*1.1;let n=0;
+  for(const k of L){if(!k.bins||(two&&(k.grp==='bang')!==front))continue;const hit=new Set(),m=k.pts.length-1;k.pts.forEach((p,i)=>{if((p[0]-x)**2+(p[1]-y)**2>1024||(k.grp==='back'&&inFace(p[0],p[1])))return;hit.add(Math.min(5,Math.floor(i*6/m)))});
+   if(!hit.size)continue;n++;k.last=dyeC;for(const i of hit)tinge(k.bins[i],dyeC,amt);settle(k)}
+  if(n){if(mv>1&&Math.random()<.12){hiss(.06,1900,.06);drops.push({x:x+rnd(-14,14),y:y+8,vx:rnd(-20,20),vy:rnd(20,60),l:.35,v:view,c:DYE[dyeC][0]})}}
+  else if(mv>.6&&inFace(x*1.1,y)&&y>-40&&T-spillT>.2&&G1.spill.length<10&&!L.some(k=>near(k,x,y,20))){spillT=T;G1.spill.push({x,y,r:rnd(9,13),a:rnd(-.5,.5),c:DYE[dyeC][0],hp:1,s:lumps(),o:Array.from({length:12},()=>rnd(-1,1))});if(T-lastTip>4){lastTip=T;ouch('沾到臉了！用毛巾幫我擦掉。',2)}}}
+ if(tool==='towel')for(const d of G1.spill)if(hyp(d.x-x,d.y-y)<34+d.r*.5){d.hp-=mv/110+dt*.2;if(d.hp<=.1){G1.spill=G1.spill.filter(q=>q!==d);spark(x,y);beep(1000,.09,'sine',.18,1500)}}
  if(tool==='oil'){let n=0;for(const k of L)if(near(k,x,y,36)){n+=k.burn>.02;k.burn=cl(k.burn-dt*1.4);k.mess=cl(k.mess-dt)}if(n&&Math.random()<.3)spark(x,y)}}
-let lastTip=0,told=false;
+let lastTip=0,spillT=0,told=false;
 function shave(list,x,y,r,mv){let n=0,raw=0,lost=0;for(const h of list)if(h.on&&hyp(h.x-x,h.y-y)<r){h.on=0;n++;if(!h.foam)raw++;if(cust.keep.includes(h.reg))lost++;h.foam=0}
  if(n){hiss(.06,3600,.12);if(raw>1){marks.push({x:x+rnd(-8,8),y:y+rnd(-6,6),v:view,a:rnd(-.5,.5)});ouch('好刺！先噴泡泡啦！',5)}else if(lost)ouch(`${REG[cust.keep[0]]}要留著啊！`,5)}}
 const onStrip=(x,y)=>strips.find(s=>{const dx=x-s.x,dy=y-s.y,c=Math.cos(-s.a),q=Math.sin(-s.a);return!s.fly&&Math.abs(dx*c-dy*q)<42&&Math.abs(dx*q+dy*c)<26});
@@ -536,9 +588,14 @@ new ResizeObserver(size).observe($('stage'));
 const move=e=>{const r=cv.getBoundingClientRect(),t=e.pointerType==='touch';ptr.touch=t;ptr.x=(e.clientX-r.left-ox)/sc;ptr.y=(e.clientY-r.top-(t&&tool!=='wax'?34:0)-oy)/sc;ptr.on=true};
 cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)}catch{}move(e);ptr.px=ptr.x;ptr.py=ptr.y;ptr.down=true;press();e.preventDefault()});
 cv.addEventListener('pointermove',move);
-const up=e=>{if(ptr.down&&mode==='work'&&tool&&!curtain&&hyp(ptr.x-ptr.px,ptr.y-ptr.py)>2)work(.016);ptr.down=false;if(held){held.pull=0;held=null}if(e.pointerType==='touch')ptr.on=false};
+const up=e=>{dirtyRun=true;if(ptr.down&&mode==='work'&&tool&&!curtain&&hyp(ptr.x-ptr.px,ptr.y-ptr.py)>2)work(.016);ptr.down=false;if(held){held.pull=0;held=null}if(e.pointerType==='touch')ptr.on=false};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!ptr.down)ptr.on=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// 只有下方的說明欄可以上下滑，而且滑到底就停；其他地方的拖動都不交給瀏覽器
+let ty=0;document.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;if(e.target===cv&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{const q=e.target.closest?.('#panel'),d=e.touches[0].clientY-ty;ty=e.touches[0].clientY;
+ if(e.touches.length<2&&q&&q.scrollHeight>q.clientHeight+1&&(d>0?q.scrollTop>0:q.scrollTop+q.clientHeight<q.scrollHeight-1))return;if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* ───────── 每一格 ───────── */
 function guide(){ // 剪髮參考線
@@ -547,10 +604,12 @@ function guide(){ // 剪髮參考線
  g.font=`19px ${FONT}`;g.textAlign='center';const tag=(x,y,t)=>{const w=g.measureText(t).width+18;P(rr(x-w/2,y-15,w,29,9),'#fffdf8',3.5);g.fillStyle=OUT;g.fillText(t,x,y+6)};
  tag(-212,y,'兩邊');tag(-206,bangT()-(Math.abs(bangT()-y)<40?26:0),'瀏海')}
 function leftover(){ // 快做完時，圈出漏掉的地方
- const id=STEPS[step].id,p=progress();if(p>.96||ptr.down||p<.5)return;
+ const id=STEPS[step].id,p=progress();if(ptr.down||p<.5)return;
+ if(id==='dye')for(const d of G1.spill){const r=d.r+11+(calm?0:Math.sin(T*6)*3);P(el(d.x,d.y,r,r),0,8,OUT);P(el(d.x,d.y,r,r),0,4,'#ffc93c')}
+ if(p>.96)return;
  if(id==='wash'){for(const d of G1.dirt)if(d.hp>0){const r=d.r+9+(calm?0:Math.sin(T*6)*3);P(el(d.x,d.y,r,r),0,8,OUT);P(el(d.x,d.y,r,r),0,4,'#ffc93c')}return}
- if(id!=='blow'&&id!=='perm')return;
- const wet=avg(G1.locks.map(k=>k.wet))>.04,need=k=>id==='blow'?(wet?k.wet>.12:k.mess>.2):permScore(k)<.8;let n=0;
+ if(id!=='blow'&&id!=='perm'&&id!=='dye')return;
+ const wet=avg(G1.locks.map(k=>k.wet))>.04,need=k=>id==='blow'?(wet?k.wet>.12:k.mess>.2):(id==='dye'?dyeScore:permScore)(k)<.8;let n=0;
  for(const k of G1.locks){if(n>5||!seen(k)||!need(k))continue;const v=k.pts.filter(p=>k.grp!=='back'||!inFace(p[0],p[1])),q=v[v.length*.6|0];n++;const r=15+(calm?0:Math.sin(T*6)*3);P(el(q[0],q[1],r,r),0,8,OUT);P(el(q[0],q[1],r,r),0,4,'#ffc93c')}}
 function draw(){
  const d=cv.width/cw,b=[-ox/sc-4,-oy/sc-4,(cw-ox)/sc+4,(ch-oy)/sc+4];g=G;g.setTransform(d*sc,0,0,d*sc,ox*d,oy*d);g.lineCap=g.lineJoin='round';
@@ -579,7 +638,8 @@ function tick(dt){
  const using=mode==='work'&&ptr.down&&tool&&!curtain;if(using)work(dt);ptr.px=ptr.x;ptr.py=ptr.y;
  loop('water',using&&tool==='shower',2600,.16);loop('dry',using&&tool==='dryer',900,.2);loop('spray',using&&(tool==='foam'||tool==='grow'),6000,.07);
  for(const k of G1.locks)hairTick(k,dt,T);if(G1.dirtOn)for(const d of G1.dirt)if(d.L)spot(d);
- for(const sd of[-1,1]){const B=G1.locks.filter(k=>k.grp==='back'&&k.sd===sd),o=B[4];for(const k of B)if(k!==o&&!seen(k))for(const f of['wet','mess','A','lam','type','burn'])k[f]=o[f]}
+ if(mode==='work'&&STEPS[step].id==='dye')for(const[i,k]of G1.locks.entries())if(k.last&&!k.hc&&(k.bins.filter(b=>b.dye===k.last&&b.q>=.9).length>(cust.dye[0]!==cust.dye[1]?0:1)||(k.grp==='back'&&i%16<4&&G1.locks[i+1].hc===DYE[k.last][0]))){for(const b of k.bins)tinge(b,k.last,dt*1.1);settle(k)}
+ for(const sd of[-1,1]){const B=G1.locks.filter(k=>k.grp==='back'&&k.sd===sd),o=B[4];for(const k of B)if(k!==o&&!seen(k))for(const f of['wet','mess','A','lam','type','burn','bins','hc'])k[f]=o[f]}
  if(mode==='work'&&view==='bath'&&tool==='shower'&&bubbles.length&&bubbles.length<14&&!G1.dirt.some(d=>d.hp>0)&&Math.random()<dt*4)bubbles.pop();
  if(mode==='work'&&(view==='face'||view==='body')&&!ptr.down&&!(view==='face'?G1.beard:G1.body).some(h=>h.on&&cust.rm.includes(h.reg)))for(let i=puffs.length;i--;)if(puffs[i].v===view&&Math.random()<dt*2.5)puffs.splice(i,1);
  for(const q of drops){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(!q.smoke&&!q.air)q.vy+=500*dt}drops=drops.filter(q=>q.l>0);
@@ -588,12 +648,13 @@ function tick(dt){
  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<.4);
  for(const q of confetti){q.y+=q.v*dt;q.r+=q.w*dt}confetti=confetti.filter(q=>q.y<800);
  if(view==='face'&&!told&&!curtain&&G1.body.length&&!G1.beard.some(h=>h.on&&cust.rm.includes(h.reg))){told=true;smile(1.2);say('臉好光滑！按右下角的「手腳」繼續。',5)}
+ if(dirtyRun&&!ptr.down&&!curtain&&T-savedAt>1)saveRun();
  if(exT>0&&(exT-=dt)<=0)ex='calm';if(sayT>0&&(sayT-=dt)<=0)$('say').style.display='none';
- if(mode==='work'){const p=Math.round(progress()*100);if(p!==pt&&$('bar')){pt=p;$('bar').firstChild.style.width=p+'%';$('bar').setAttribute('aria-valuenow',p);const f=p>=96;$('bar').classList.toggle('full',f);$('done').classList.toggle('ready',f);if(f&&!done100){done100=true;smile(1.6);say('這一步好了，按「完成」！',4);beep(988,.2,'triangle',.2)}}}else pt=-1}
+ if(mode==='work'){const p=Math.round(progress()*100),key=p+'/'+G1.spill.length;if(key!==pt&&$('bar')){pt=key;$('bar').firstChild.style.width=p+'%';$('bar').setAttribute('aria-valuenow',p);const f=p>=96&&!(STEPS[step].id==='dye'&&G1.spill.length);if(p>=96&&!f&&!told){told=true;say('顏色好漂亮！臉上的染劑再用毛巾擦一下。',5)}$('bar').classList.toggle('full',f);$('done').classList.toggle('ready',f);if(f&&!done100){done100=true;smile(1.6);say('這一步好了，按「完成」！',4);beep(988,.2,'triangle',.2)}}}else pt=-1}
 let last=0;const frame=t=>{const raw=(t-last)/1000||.016,dt=Math.min(.033,raw);last=t;
  if(raw<.2){slow+=(raw-slow)*.02;if(slow>.03&&sharp>1){sharp=sharp>1.5?1.4:1;slow=.016;size()}} // 跑不順就降低細緻度
  tick(dt);draw();requestAnimationFrame(frame)};
-size();newCustomer();requestAnimationFrame(frame);
+size();if(!loadRun())newCustomer();requestAnimationFrame(frame);
 
 }
 </script>

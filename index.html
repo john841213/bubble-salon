@@ -1393,11 +1393,13 @@ function snapPanel(p){
   say(r==='ok'?'存進相簿了！':r==='full'?'相簿滿了，先刪掉幾張再存吧。':'這個瀏覽器不能存相簿，記得按「'+(SHARE?'存到手機':'下載')+'」。',3.4)};
  const s=p.querySelector('.strip');s.scrollLeft=sx;p.scrollTop=0}
 const finalPic=()=>sheet(PW,PH,x=>compose(x));
-function closeSnap(){snapOn=false;shot9=null;$('snap').hidden=true;ex=exOf(free.ex);hud();panel()}
+function closeSnap(){snapOn=false;$('tell').hidden=true;shot9=null;$('snap').hidden=true;ex=exOf(free.ex);hud();panel()}
 let tellT=0;const tell=t=>{const e=$('tell');e.textContent=t;e.hidden=false;clearTimeout(tellT);tellT=setTimeout(()=>e.hidden=true,3600)};
 /* 存成圖片：手機用分享選單（可以存到照片），電腦直接下載 */
 const SHARE=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[new File([''],'a.jpg',{type:'image/jpeg'})]})}catch{return false}})();
+let DL=null;try{self.claude?.use?.('downloads').then(d=>DL=d,()=>{})}catch{} // 放在 claude.ai 時，要用它自己的下載
 async function give(url,day){const b=atob(url.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);const f=new File([a],`泡泡理容院_${day.replace(/\./g,'')}.jpg`,{type:'image/jpeg'});
+ if(DL){try{await DL.save({filename:f.name,data:f})}catch(e){if(e?.code!=='declined')tell('這裡存不了照片，請換用瀏覽器打開再試一次。')}return}
  if(SHARE){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
 
@@ -1410,7 +1412,7 @@ const album=(()=>{let db=null;const mem=[],MAX=100;
   async img(id){const m=mem.find(q=>q.id===id);if(m)return m.img;try{return(await run('readonly',(t,p)=>p.get(id)))?.img}catch{return null}},
   async del(id){const i=mem.findIndex(q=>q.id===id);if(i>=0){mem.splice(i,1);return}try{await run('readwrite',(t,p)=>{t.delete(id);p.delete(id)})}catch{}}}})();
 let pics=[],see=-1;
-async function openAlbum(){albumOn=true;see=-1;$('album').hidden=false;await showAlbum()}
+async function openAlbum(){albumOn=true;$('tell').hidden=true;see=-1;$('album').hidden=false;await showAlbum()}
 function closeAlbum(){albumOn=false;$('album').hidden=true}
 async function showAlbum(){
  const a=$('album');pics=await album.list();const bz=()=>{au();beep(600,.07,'triangle',.18)};
